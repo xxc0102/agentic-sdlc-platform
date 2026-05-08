@@ -949,14 +949,14 @@ ss -tlnp | rg ':7233|:8233|:8000'
 
 当前项目是独立 Git 仓库。
 
-提交：
+基础提交：
 
 ```text
 56d4267 chore: create agentic sdlc platform
 7854572 docs: record local startup verification
 ```
 
-本文件会作为后续提交记录部署细节。
+后续文档记录类提交以 `git log --oneline` 的最新输出为准。
 
 ## 21. 当前限制
 
@@ -1013,4 +1013,3 @@ bash scripts/dev-stop.sh
 curl http://127.0.0.1:8000/api/health
 ss -tlnp | rg ':7233|:8233|:8000'
 ```
-
