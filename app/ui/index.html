@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>智能软件开发工作台</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.min.css" />
+    <link rel="stylesheet" href="/ui/styles.css" />
+  </head>
+  <body>
+    <main class="shell" data-api-runs="/api/runs">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">SD</span>
+          <div>
+            <h1>智能软件开发工作台</h1>
+            <p>Temporal + Codex Exec</p>
+          </div>
+        </div>
+
+        <form id="create-run-form" class="panel form-panel">
+          <h2>新建任务</h2>
+          <label>
+            <span>需求</span>
+            <textarea
+              id="requirement"
+              name="requirement"
+              rows="5"
+              required
+              placeholder="例如：给 README.md 增加一个项目测试说明章节"
+            ></textarea>
+          </label>
+          <label>
+            <span>项目路径</span>
+            <input
+              id="project-path"
+              name="project_path"
+              placeholder="/mnt/d/桌面/养虾一梯队/agentic-sdlc-platform"
+            />
+          </label>
+          <label>
+            <span>Base Ref</span>
+            <input id="base-ref" name="base_ref" value="HEAD" />
+          </label>
+          <label>
+            <span>Codex 会话</span>
+            <select id="codex-session-mode" name="codex_session_mode">
+              <option value="resume" selected>续用上次真实对话</option>
+              <option value="fresh">每次新建对话</option>
+            </select>
+          </label>
+          <button type="submit">创建任务</button>
+          <p id="form-message" class="message"></p>
+        </form>
+
+        <section class="panel run-list-panel">
+          <div class="section-title">
+            <h2>最近任务</h2>
+            <button id="refresh-runs" type="button" class="secondary">刷新</button>
+          </div>
+          <div id="run-list" class="run-list"></div>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="workspace-header">
+          <div>
+            <p class="eyebrow">当前任务</p>
+            <h2 id="run-title">请选择或创建一个任务</h2>
+          </div>
+          <div class="header-actions">
+            <button id="refresh-current-run" type="button" class="secondary" disabled>刷新当前任务</button>
+            <button id="approve-technical" type="button" class="success" disabled>批准技术方案</button>
+            <button id="approve-spec" type="button" class="success" disabled>批准 Spec</button>
+            <a href="/docs" target="_blank" rel="noreferrer">API 文档</a>
+            <a href="http://127.0.0.1:8233" target="_blank" rel="noreferrer">Temporal UI</a>
+          </div>
+        </header>
+
+        <section class="status-strip" aria-label="任务状态">
+          <div>
+            <span>状态</span>
+            <strong id="status-label">未选择</strong>
+          </div>
+          <div>
+            <span>Gate</span>
+            <strong id="gate-label">0 / 0</strong>
+          </div>
+          <div>
+            <span>改动文件</span>
+            <strong id="changed-count">0</strong>
+          </div>
+          <div>
+            <span>Worktree</span>
+            <strong id="worktree-label">-</strong>
+          </div>
+          <div>
+            <span>执行模式</span>
+            <strong id="execution-mode-label">-</strong>
+          </div>
+        </section>
+
+        <section class="panel overview-panel" id="overview-panel">
+          <div class="section-title">
+            <h2>状态导览</h2>
+            <span id="overview-phase" class="pill">等待选择任务</span>
+          </div>
+          <div id="status-callout" class="status-callout idle">
+            选择一个任务后，这里会显示当前阶段、审批入口、失败排查和日志导航。
+          </div>
+          <div class="overview-grid">
+            <section class="overview-section">
+              <div class="section-title compact">
+                <h3>当前焦点</h3>
+              </div>
+              <div id="focus-summary" class="focus-summary">
+                选择一个任务后，这里会提示当前阶段最值得先看的文档、日志和审批动作。
+              </div>
+            </section>
+            <section class="overview-section">
+              <div class="section-title compact">
+                <h3>控制台命令</h3>
+              </div>
+              <div id="command-hints" class="command-hints">当前阶段暂无快捷命令提示</div>
+            </section>
+            <section class="overview-section">
+              <div class="section-title compact">
+                <h3>下一步</h3>
+              </div>
+              <div id="next-action-list" class="next-action-list">暂无建议</div>
+            </section>
+            <section class="overview-section">
+              <div class="section-title compact">
+                <h3>日志导航</h3>
+              </div>
+              <div id="log-navigation" class="log-navigation">暂无导航信息</div>
+            </section>
+          </div>
+          <section class="overview-section overview-checklist-panel">
+            <div class="section-title compact">
+              <h3 id="checklist-title">阶段检查</h3>
+            </div>
+            <div id="status-checklist" class="status-checklist idle">暂无阶段提示</div>
+          </section>
+        </section>
+
+        <section class="panel worker-panel" id="worker-panel">
+          <div class="section-title">
+            <h2>Codex Worker 执行</h2>
+            <span id="worker-state" class="pill">等待生成</span>
+          </div>
+          <div id="worker-plan-list" class="worker-plan-list">暂无 worker 计划</div>
+        </section>
+
+        <details class="panel flow-panel" id="flow-panel">
+          <summary class="flow-summary">
+            <span>
+              <strong>系统流程 / Temporal 调试</strong>
+              <small>默认收起；排查调度、重试、Activity ID 时再展开。</small>
+            </span>
+          </summary>
+          <div id="step-track" class="step-track"></div>
+        </details>
+
+        <section class="content-grid">
+          <section class="panel" id="technical-panel">
+            <div class="section-title">
+              <h2>技术方案</h2>
+              <span id="technical-state" class="pill">等待生成</span>
+            </div>
+            <pre id="technical-content" class="document">暂无内容</pre>
+          </section>
+
+          <section class="panel" id="spec-panel">
+            <div class="section-title">
+              <h2>Spec</h2>
+              <span id="spec-state" class="pill">等待生成</span>
+            </div>
+            <pre id="spec-content" class="document">暂无内容</pre>
+          </section>
+
+          <section class="panel" id="plan-panel">
+            <div class="section-title">
+              <h2>Plan / 报告</h2>
+              <span id="report-state" class="pill">等待生成</span>
+            </div>
+            <pre id="plan-content" class="document">暂无内容</pre>
+          </section>
+        </section>
+
+        <section class="content-grid wide">
+          <section class="panel" id="codex-panel">
+            <div class="section-title">
+              <h2>Codex 执行过程</h2>
+              <span id="codex-state" class="pill">未开始</span>
+            </div>
+            <div id="codex-log" class="terminal codex-log">等待 Codex 输出...</div>
+            <div id="codex-terminal" class="terminal xterm-host"></div>
+          </section>
+
+          <section class="panel" id="result-panel">
+            <div class="section-title">
+              <h2>结果反馈</h2>
+              <span id="result-state" class="pill">未完成</span>
+            </div>
+            <div id="result-summary" class="result-summary">任务完成后会在这里显示总结。</div>
+            <div id="path-list" class="path-list"></div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
+    <script src="/ui/app.js"></script>
+  </body>
+</html>
