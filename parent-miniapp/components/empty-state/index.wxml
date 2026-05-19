@@ -1,0 +1,6 @@
+<view class="empty-card">
+  <view class="empty-icon"></view>
+  <text class="empty-title">{{title}}</text>
+  <text class="empty-description">{{description}}</text>
+  <button wx:if="{{actionText}}" class="empty-button" bindtap="handleAction">{{actionText}}</button>
+</view>

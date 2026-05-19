@@ -1,0 +1,38 @@
+.child-scroll {
+  width: 100%;
+}
+
+.child-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.child-pill {
+  min-width: 244rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 24rpx;
+  background: #f3f7fb;
+}
+
+.child-pill.is-active {
+  background: linear-gradient(135deg, #17324d 0%, #285d89 100%);
+}
+
+.child-pill__name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #17324d;
+}
+
+.child-pill__meta {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #6f8295;
+}
+
+.child-pill.is-active .child-pill__name,
+.child-pill.is-active .child-pill__meta {
+  color: #ffffff;
+}

@@ -1,0 +1,30 @@
+<view class="page-shell without-nav">
+  <view class="hero-card" wx:if="{{detail}}">
+    <text class="hero-eyebrow">{{detail.isFeatured ? '精选内容' : '知识内容'}}</text>
+    <text class="hero-title">{{detail.title}}</text>
+    <text class="hero-subtitle">{{publishedAtText}} · {{detail.summary || '围绕家庭陪伴和孩子成长的可执行内容。'}}</text>
+  </view>
+
+  <view class="panel" wx:if="{{detail && detail.coverUrl}}">
+    <image class="cover-image detail-cover" mode="widthFix" src="{{detail.coverUrl}}" />
+  </view>
+
+  <view class="panel" wx:if="{{sections.length}}">
+    <view class="section-head">
+      <text class="section-title">正文内容</text>
+      <text class="section-subtitle">按结构化区块展示</text>
+    </view>
+    <view class="article-body">
+      <block wx:for="{{sections}}" wx:key="heading">
+        <view class="article-section">
+          <text class="article-section__title">{{item.heading}}</text>
+          <text class="article-section__content">{{item.content}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="panel" wx:if="{{detail && !sections.length}}">
+    <empty-state title="内容正在整理中" description="当前文章没有可展示的结构化正文，请返回列表查看其他内容。" />
+  </view>
+</view>

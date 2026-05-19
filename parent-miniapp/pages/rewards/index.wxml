@@ -1,0 +1,74 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="hero-eyebrow">成长商城</text>
+    <text class="hero-title">星星和成长值兑换</text>
+    <text class="hero-subtitle">当前孩子可使用赛季资产发起兑换，支持虚拟奖励、实物奖励和家庭承诺类奖励。</text>
+  </view>
+
+  <view class="panel" wx:if="{{home.children && home.children.length}}">
+    <view class="section-head">
+      <text class="section-title">切换孩子</text>
+      <text class="section-subtitle">兑换权限与余额跟随当前孩子</text>
+    </view>
+    <child-switcher children="{{home.children}}" activeChildId="{{home.activeChild.studentId}}" bind:switch="handleSwitchChild" />
+  </view>
+
+  <view class="panel" wx:if="{{home.activeChild}}">
+    <view class="section-head">
+      <text class="section-title">当前余额</text>
+      <text class="section-subtitle">{{activeChildCard.studentName || '当前孩子'}} · {{home.activeChild.seasonName}}</text>
+    </view>
+    <view class="stat-grid">
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.starBalance}}</text>
+        <text class="stat-card__label">星星</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.growthValueBalance}}</text>
+        <text class="stat-card__label">成长值</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.lotteryTicketBalance}}</text>
+        <text class="stat-card__label">抽奖券</text>
+      </view>
+      <view class="stat-card">
+        <button class="ghost-button small-link-button" bindtap="handleOpenOrders">查看订单记录</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">奖励列表</text>
+      <text class="section-subtitle">按当前赛季实时拉取</text>
+    </view>
+    <view class="card-stack" wx:if="{{items.length}}">
+      <block wx:for="{{items}}" wx:key="rewardItemId">
+        <view class="content-card reward-card">
+          <image wx:if="{{item.coverUrl}}" class="cover-thumb reward-cover" mode="aspectFill" src="{{item.coverUrl}}" />
+          <view class="section-head">
+            <view>
+              <text class="section-title">{{item.title}}</text>
+              <text class="section-subtitle">{{item.rewardTypeLabelText}}</text>
+            </view>
+            <view class="status-chip is-gold">{{item.stockText}}</view>
+          </view>
+          <text class="section-copy">{{item.description || '暂无奖励说明'}}</text>
+          <text class="price-emphasis">{{item.priceText}}</text>
+          <view class="meta-row">
+            <text class="meta-text">{{item.limitText}}</text>
+            <text class="meta-text" wx:if="{{item.requiresShipping}}">需要收货地址</text>
+            <text class="meta-text" wx:if="{{item.requiresPromiseNote}}">需要家庭承诺</text>
+          </view>
+          <view class="button-row reward-action-row">
+            <button class="primary-button" data-index="{{index}}" bindtap="handleCreateOrder">立即兑换</button>
+          </view>
+        </view>
+      </block>
+      <button class="ghost-button load-more-button" wx:if="{{hasMore}}" bindtap="handleLoadMore">加载更多奖励</button>
+    </view>
+    <empty-state wx:else title="当前赛季还没有可兑换奖励" description="请先在后台配置奖励商品、库存和兑换规则。" />
+  </view>
+
+  <bottom-nav current="rewards" unread="{{home.activeChild ? home.activeChild.unreadNotificationCount : 0}}" />
+</view>

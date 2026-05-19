@@ -1,0 +1,22 @@
+.small-link-button {
+  min-height: 100%;
+  font-size: 24rpx;
+}
+
+.reward-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.reward-cover {
+  height: 240rpx;
+}
+
+.reward-action-row {
+  margin-top: 8rpx;
+}
+
+.load-more-button {
+  margin-top: 12rpx;
+}

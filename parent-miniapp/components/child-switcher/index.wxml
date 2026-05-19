@@ -1,0 +1,10 @@
+<scroll-view class="child-scroll" scroll-x enable-flex>
+  <view class="child-row">
+    <block wx:for="{{children}}" wx:key="studentId">
+      <view class="child-pill {{activeChildId === item.studentId ? 'is-active' : ''}}" data-student-id="{{item.studentId}}" bindtap="handleTap">
+        <text class="child-pill__name">{{item.studentName}}</text>
+        <text class="child-pill__meta">{{item.className || '未分班'}} · {{item.relation === 'MOTHER' ? '妈妈' : item.relation === 'FATHER' ? '爸爸' : '家长'}}</text>
+      </view>
+    </block>
+  </view>
+</scroll-view>

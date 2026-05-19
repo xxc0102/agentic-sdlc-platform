@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "段位榜单",
+  "usingComponents": {
+    "bottom-nav": "/components/bottom-nav/index",
+    "child-switcher": "/components/child-switcher/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

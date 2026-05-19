@@ -1,0 +1,9 @@
+FROM nginx:1.27-alpine
+
+RUN apk add --no-cache bash openssl gettext
+
+COPY nginx/ordering-system/templates/default.http.conf.template /etc/nginx/ordering-templates/default.http.conf.template
+COPY nginx/ordering-system/templates/default.https.conf.template /etc/nginx/ordering-templates/default.https.conf.template
+COPY docker/ordering-system/entrypoint/20-render-config.sh /docker-entrypoint.d/20-render-config.sh
+
+RUN chmod +x /docker-entrypoint.d/20-render-config.sh

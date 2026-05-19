@@ -1,0 +1,87 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="hero-eyebrow">家庭补充任务</text>
+    <text class="hero-title">只给自己孩子布置</text>
+    <text class="hero-subtitle">支持家长按当前孩子补充家庭任务，提交后仍走家长审核与成长结算闭环。</text>
+  </view>
+
+  <view class="panel" wx:if="{{home.children && home.children.length}}">
+    <view class="section-head">
+      <text class="section-title">当前孩子</text>
+      <text class="section-subtitle">一个家长可切换多个孩子</text>
+    </view>
+    <child-switcher children="{{home.children}}" activeChildId="{{home.activeChild.studentId}}" bind:switch="handleSwitchChild" />
+  </view>
+
+  <view class="panel" wx:if="{{home.activeChild}}">
+    <view class="section-head">
+      <text class="section-title">新增任务</text>
+      <text class="section-subtitle">{{activeChildCard.studentName || '当前孩子'}} · {{home.activeChild.className || '未分班'}}</text>
+    </view>
+    <view class="form-stack">
+      <view class="field-box">
+        <text class="field-label">任务标题</text>
+        <input class="field-input" value="{{form.title}}" data-field="title" placeholder="例如：整理书包并复盘一天收获" bindinput="handleFieldInput" />
+      </view>
+      <view class="field-box">
+        <text class="field-label">任务说明</text>
+        <textarea class="field-textarea" value="{{form.description}}" data-field="description" placeholder="补充任务要求、完成标准、鼓励语" bindinput="handleFieldInput" />
+      </view>
+      <view class="split-grid">
+        <view class="field-box">
+          <text class="field-label">奖励星星</text>
+          <input class="field-input" type="number" value="{{form.rewardStar}}" data-field="rewardStar" bindinput="handleFieldInput" />
+        </view>
+        <view class="field-box">
+          <text class="field-label">成长值</text>
+          <input class="field-input" type="number" value="{{form.rewardGrowthValue}}" data-field="rewardGrowthValue" bindinput="handleFieldInput" />
+        </view>
+        <view class="field-box">
+          <text class="field-label">抽奖券</text>
+          <input class="field-input" type="number" value="{{form.rewardLotteryTicket}}" data-field="rewardLotteryTicket" bindinput="handleFieldInput" />
+        </view>
+        <view class="field-box">
+          <text class="field-label">段位分</text>
+          <input class="field-input" type="number" value="{{form.rewardRankScore}}" data-field="rewardRankScore" bindinput="handleFieldInput" />
+        </view>
+      </view>
+      <view class="field-box">
+        <text class="field-label">截止日期</text>
+        <picker mode="date" value="{{form.dueAt}}" start="{{todayText}}" bindchange="handleDateChange">
+          <view class="field-input picker-like">{{form.dueAt || '请选择任务截止日期'}}</view>
+        </picker>
+      </view>
+      <button class="primary-button" bindtap="handleCreateTask">确认布置任务</button>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">已布置家庭任务</text>
+      <text class="section-subtitle">仅展示当前孩子</text>
+    </view>
+    <view class="card-stack" wx:if="{{tasks.length}}">
+      <block wx:for="{{tasks}}" wx:key="assignmentId">
+        <view class="content-card">
+          <view class="section-head">
+            <view>
+              <text class="section-title">{{item.title}}</text>
+              <text class="section-subtitle">截止 {{item.dueAtText}}</text>
+            </view>
+            <view class="status-chip is-{{item.progressTone}}">{{item.progressLabel}}</view>
+          </view>
+          <text class="section-copy">{{item.description || '暂无任务说明'}}</text>
+          <view class="pill-row task-reward-row">
+            <view class="pill">+{{item.rewardStar}} 星星</view>
+            <view class="pill">+{{item.rewardGrowthValue}} 成长值</view>
+            <view class="pill">+{{item.rewardLotteryTicket}} 抽奖券</view>
+            <view class="pill">+{{item.rewardRankScore}} 段位分</view>
+          </view>
+        </view>
+      </block>
+    </view>
+    <empty-state wx:else title="还没有家庭补充任务" description="先为当前孩子补充一项家庭任务，后续孩子提交后会进入待我审核。" />
+  </view>
+
+  <bottom-nav current="season" unread="{{home.activeChild ? home.activeChild.unreadNotificationCount : 0}}" />
+</view>

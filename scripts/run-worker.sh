@@ -17,7 +17,7 @@ if [[ "${1:-}" == "--background" ]]; then
   fi
   setsid uv run python -m app.workflows.worker > artifacts/dev-worker.log 2>&1 < /dev/null &
   echo $! > .runtime/worker.pid
-  for _ in {1..30}; do
+  for _ in {1..180}; do
     if grep -q "Temporal worker started on task queue" artifacts/dev-worker.log 2>/dev/null; then
       cat artifacts/dev-worker.log
       exit 0

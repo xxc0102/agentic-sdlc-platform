@@ -1,0 +1,14 @@
+.child-profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.profile-meta-row {
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.profile-logout-button {
+  margin-top: 22rpx;
+}

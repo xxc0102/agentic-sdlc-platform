@@ -1,0 +1,17 @@
+.task-card {
+  margin-top: 0;
+  padding: 24rpx;
+  background: #fdfefe;
+}
+
+.task-desc {
+  display: block;
+  margin-bottom: 18rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #627489;
+}
+
+.task-proof-row {
+  margin-top: 18rpx;
+}

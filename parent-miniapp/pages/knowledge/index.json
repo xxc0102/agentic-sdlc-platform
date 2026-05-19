@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "知识广场",
+  "usingComponents": {
+    "bottom-nav": "/components/bottom-nav/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

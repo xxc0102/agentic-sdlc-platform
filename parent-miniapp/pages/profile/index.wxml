@@ -1,0 +1,91 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="hero-eyebrow">我的</text>
+    <text class="hero-title">{{account.displayName || '家长账号'}}</text>
+    <text class="hero-subtitle">{{account.primaryRole || 'PARENT'}} · 当前连接 {{runtimeConfig.apiBaseUrl || '未配置接口地址'}}</text>
+  </view>
+
+  <view class="panel" wx:if="{{home.activeChild}}">
+    <view class="section-head">
+      <text class="section-title">当前孩子</text>
+      <text class="section-subtitle">{{home.activeChild.className || '未分班'}} · {{home.activeChild.seasonName || '未分配赛季'}}</text>
+    </view>
+    <view class="stat-grid">
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.pendingReviewCount}}</text>
+        <text class="stat-card__label">待审核</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.unreadNotificationCount}}</text>
+        <text class="stat-card__label">未读消息</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.starBalance}}</text>
+        <text class="stat-card__label">星星余额</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.rankScore}}</text>
+        <text class="stat-card__label">段位分</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">已绑定孩子</text>
+      <text class="section-subtitle">一个家长可管理多个孩子</text>
+    </view>
+    <view class="card-stack" wx:if="{{home.children && home.children.length}}">
+      <block wx:for="{{home.children}}" wx:key="studentId">
+        <view class="content-card child-profile-card">
+          <view class="section-head">
+            <view>
+              <text class="section-title">{{item.studentName}}</text>
+              <text class="section-subtitle">{{item.relationLabelText}} · {{item.className || '未分班'}}</text>
+            </view>
+            <view class="status-chip {{item.isDefault ? 'is-green' : 'is-blue'}}">{{item.isDefault ? '默认' : '已绑定'}}</view>
+          </view>
+          <view class="meta-row">
+            <text class="meta-text">学号 {{item.studentNo}}</text>
+            <text class="meta-text">{{item.schoolName || '未设置学校'}}</text>
+            <text class="meta-text">{{item.seasonName || '未分配赛季'}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+    <empty-state wx:else title="当前账号未绑定孩子" description="请先通过后台创建家长与学生绑定关系后再登录。" />
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">常用入口</text>
+      <text class="section-subtitle">从个人中心继续处理事项</text>
+    </view>
+    <view class="card-stack">
+      <block wx:for="{{menuItems}}" wx:key="key">
+        <view class="list-row" data-path="{{item.path}}" bindtap="handleMenuTap">
+          <view>
+            <text class="list-row__title">{{item.title}}</text>
+            <text class="list-row__desc">{{item.desc}}</text>
+          </view>
+          <text class="list-row__desc">进入</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">当前环境</text>
+      <text class="section-subtitle">便于联调时确认目标服务</text>
+    </view>
+    <view class="meta-row profile-meta-row">
+      <text class="meta-text">接口地址：{{runtimeConfig.apiBaseUrl}}</text>
+      <text class="meta-text">Mock 微信：{{runtimeConfig.useMockWechat ? '开启' : '关闭'}}</text>
+      <text class="meta-text">Mock 后缀：{{runtimeConfig.mockWechatSuffix}}</text>
+    </view>
+    <button class="warn-button profile-logout-button" bindtap="handleLogout">退出登录</button>
+  </view>
+
+  <bottom-nav current="profile" unread="{{home.activeChild ? home.activeChild.unreadNotificationCount : 0}}" />
+</view>

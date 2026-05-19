@@ -1,0 +1,80 @@
+.rank-delta {
+  margin-top: 16rpx;
+}
+
+.podium-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16rpx;
+}
+
+.podium-card {
+  padding: 22rpx 18rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(180deg, #fbfdff 0%, #f4f8fb 100%);
+  text-align: center;
+}
+
+.podium-card.rank-1 {
+  background: linear-gradient(180deg, #fff5d9 0%, #fff9ef 100%);
+}
+
+.podium-card.rank-2 {
+  background: linear-gradient(180deg, #eef3f7 0%, #fafcfd 100%);
+}
+
+.podium-card.rank-3 {
+  background: linear-gradient(180deg, #fcebdd 0%, #fff7f2 100%);
+}
+
+.podium-rank {
+  display: block;
+  font-size: 22rpx;
+  color: #7a8c9f;
+}
+
+.podium-name {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #17324d;
+}
+
+.podium-score {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #45627f;
+}
+
+.rank-stack {
+  margin-top: 18rpx;
+}
+
+.rank-row {
+  padding: 22rpx 0;
+}
+
+.rank-row.is-current {
+  padding-left: 18rpx;
+  padding-right: 18rpx;
+  border-radius: 22rpx;
+  background: #f6f9fc;
+}
+
+.rank-main {
+  flex: 1;
+}
+
+.rank-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.rank-score__value {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #17324d;
+}

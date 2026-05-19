@@ -1,0 +1,19 @@
+{
+  "name": "@sunny-parent/worker",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.12.1",
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.8.2",
+    "bullmq": "5.52.0",
+    "ioredis": "5.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.0.0",
+    "typescript": "5.8.3"
+  }
+}

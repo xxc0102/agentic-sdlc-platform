@@ -1,0 +1,8 @@
+.order-card.is-highlight {
+  border: 2rpx solid rgba(240, 160, 63, 0.4);
+  background: #fffdf7;
+}
+
+.load-more-button {
+  margin-top: 12rpx;
+}

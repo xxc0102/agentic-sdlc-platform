@@ -1,0 +1,13 @@
+<view class="nav-shell">
+  <view class="nav-card">
+    <block wx:for="{{items}}" wx:key="key">
+      <view class="nav-item {{current === item.key ? 'is-active' : ''}}" data-path="{{item.path}}" bindtap="handleTap">
+        <view class="nav-item__dot" wx:if="{{item.key === 'profile' && unread > 0}}">
+          <text>{{unread > 9 ? '9+' : unread}}</text>
+        </view>
+        <text class="nav-item__label">{{item.label}}</text>
+      </view>
+    </block>
+  </view>
+  <view class="nav-safe-gap"></view>
+</view>

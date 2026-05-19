@@ -1,0 +1,48 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="hero-eyebrow">人工审核闭环</text>
+    <text class="hero-title">待我审核</text>
+    <text class="hero-subtitle">孩子任务提交和奖励兑换都会在这里等待家长人工确认后再结算。</text>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">筛选状态</text>
+      <text class="section-subtitle">只看你当前需要处理的单据</text>
+    </view>
+    <view class="pill-row">
+      <block wx:for="{{statusOptions}}" wx:key="value">
+        <view class="pill {{currentStatus === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="handleStatusTap">{{item.label}}</view>
+      </block>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">审核列表</text>
+      <text class="section-subtitle">按提交时间倒序</text>
+    </view>
+    <view class="card-stack" wx:if="{{approvals.length}}">
+      <block wx:for="{{approvals}}" wx:key="ticketId">
+        <view class="approval-card">
+          <view class="section-head">
+            <view>
+              <text class="section-title">{{item.titleText}}</text>
+              <text class="section-subtitle">{{item.studentName}} · {{item.submittedAtText}}</text>
+            </view>
+            <view class="status-chip is-{{item.statusTone}}">{{item.statusLabel}}</view>
+          </view>
+          <text class="approval-meta">单号：{{item.ticketNo}} · 类型：{{item.ticketTypeLabel}}</text>
+          <text class="approval-meta" wx:if="{{item.decisionNote}}">备注：{{item.decisionNote}}</text>
+          <view class="button-row" wx:if="{{item.status === 'PENDING'}}">
+            <button class="secondary-button" data-ticket-id="{{item.ticketId}}" data-decision="REJECT" bindtap="handleDecision">驳回</button>
+            <button class="primary-button" data-ticket-id="{{item.ticketId}}" data-decision="APPROVE" bindtap="handleDecision">通过</button>
+          </view>
+        </view>
+      </block>
+    </view>
+    <empty-state wx:else title="没有待处理审核" description="当前筛选条件下没有审批单据，可以去首页或赛季页继续查看进度。" />
+  </view>
+
+  <bottom-nav current="home" unread="{{home.activeChild ? home.activeChild.unreadNotificationCount : 0}}" />
+</view>

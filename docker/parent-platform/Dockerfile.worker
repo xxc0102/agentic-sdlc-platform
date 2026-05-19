@@ -1,0 +1,32 @@
+FROM node:24-bookworm-slim AS deps
+WORKDIR /app
+
+COPY worker/package*.json ./worker/
+COPY shared-contracts/package*.json ./shared-contracts/
+COPY api/package*.json ./api/
+
+RUN cd worker && if [ -f package-lock.json ]; then npm ci; else npm install; fi
+RUN cd api && if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+FROM node:24-bookworm-slim AS build
+WORKDIR /app
+
+COPY --from=deps /app/worker/node_modules ./worker/node_modules
+COPY --from=deps /app/api/node_modules ./api/node_modules
+COPY worker ./worker
+COPY shared-contracts ./shared-contracts
+COPY api ./api
+COPY docker ./docker
+
+RUN node ./worker/node_modules/typescript/bin/tsc -p ./docker/parent-platform/worker.tsconfig.json
+RUN printf '{\n  "type": "module"\n}\n' > /app/dist/package.json
+
+FROM node:24-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+ENV START_WORKER=true
+
+COPY --from=deps /app/worker/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+
+CMD ["node", "dist/worker/src/index.js"]

@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "strict": true,
+    "strictPropertyInitialization": false,
+    "skipLibCheck": true,
+    "rootDir": "../..",
+    "outDir": "../../dist",
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "sourceMap": true
+  },
+  "include": [
+    "../../api/src/**/*.ts",
+    "../../shared-contracts/src/**/*.ts"
+  ],
+  "exclude": [
+    "**/test/**",
+    "**/dist/**",
+    "**/node_modules/**"
+  ]
+}

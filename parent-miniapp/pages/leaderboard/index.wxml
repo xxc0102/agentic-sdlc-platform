@@ -1,0 +1,81 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="hero-eyebrow">榜单快照</text>
+    <text class="hero-title">班级段位榜单</text>
+    <text class="hero-subtitle">按当前孩子所在班级与赛季拉取最新榜单快照，支持星星榜、成长榜、段位榜切换。</text>
+  </view>
+
+  <view class="panel" wx:if="{{home.children && home.children.length}}">
+    <view class="section-head">
+      <text class="section-title">切换孩子</text>
+      <text class="section-subtitle">榜单范围跟随当前孩子所在班级变化</text>
+    </view>
+    <child-switcher children="{{home.children}}" activeChildId="{{home.activeChild.studentId}}" bind:switch="handleSwitchChild" />
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">榜单类型</text>
+      <text class="section-subtitle">当前快照 {{snapshotAtText || '待生成'}}</text>
+    </view>
+    <view class="pill-row">
+      <block wx:for="{{boardTypes}}" wx:key="value">
+        <view class="pill {{currentBoardType === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="handleBoardTypeTap">{{item.label}}</view>
+      </block>
+    </view>
+  </view>
+
+  <view class="panel" wx:if="{{currentStudentEntry}}">
+    <view class="section-head">
+      <text class="section-title">我的孩子当前排名</text>
+      <text class="section-subtitle">{{activeChildCard.studentName || '当前孩子'}} · {{scoreUnit}}</text>
+    </view>
+    <view class="stat-grid">
+      <view class="stat-card">
+        <text class="stat-card__value">#{{currentStudentEntry.rankPosition}}</text>
+        <text class="stat-card__label">当前排名</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{currentStudentEntry.scoreValue}}</text>
+        <text class="stat-card__label">{{scoreUnit}}</text>
+      </view>
+    </view>
+    <text class="section-copy rank-delta">{{currentStudentEntry.deltaText}}</text>
+  </view>
+
+  <view class="panel" wx:if="{{snapshot && snapshot.entries && snapshot.entries.length}}">
+    <view class="section-head">
+      <text class="section-title">榜单明细</text>
+      <text class="section-subtitle">共 {{snapshot.totalParticipants}} 人参与</text>
+    </view>
+    <view class="podium-grid" wx:if="{{topEntries.length}}">
+      <block wx:for="{{topEntries}}" wx:key="studentId">
+        <view class="podium-card rank-{{item.rankPosition}}">
+          <text class="podium-rank">NO.{{item.rankPosition}}</text>
+          <text class="podium-name">{{item.studentName}}</text>
+          <text class="podium-score">{{item.scoreValue}} {{scoreUnit}}</text>
+        </view>
+      </block>
+    </view>
+    <view class="card-stack rank-stack">
+      <block wx:for="{{remainingEntries}}" wx:key="studentId">
+        <view class="list-row rank-row {{item.isCurrentStudent ? 'is-current' : ''}}">
+          <view class="rank-main">
+            <text class="list-row__title">#{{item.rankPosition}} {{item.studentName}}</text>
+            <text class="list-row__desc">{{item.deltaText}}</text>
+          </view>
+          <view class="rank-score">
+            <text class="rank-score__value">{{item.scoreValue}}</text>
+            <text class="caption">{{scoreUnit}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="panel" wx:if="{{home.activeChild && (!snapshot || !snapshot.entries || !snapshot.entries.length)}}">
+    <empty-state title="当前班级暂无榜单快照" description="请先在后台完成榜单生成或等待缓存刷新后再查看。" />
+  </view>
+
+  <bottom-nav current="home" unread="{{home.activeChild ? home.activeChild.unreadNotificationCount : 0}}" />
+</view>

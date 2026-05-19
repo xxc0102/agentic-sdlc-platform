@@ -1,0 +1,13 @@
+*
+!projects/
+projects/*
+!projects/birthday-page/
+!projects/birthday-page/**
+!docker/
+docker/*
+!docker/birthday-page/
+!docker/birthday-page/**
+!nginx/
+nginx/*
+!nginx/birthday-page/
+!nginx/birthday-page/**

@@ -1,0 +1,42 @@
+<view class="page-shell without-nav">
+  <view class="hero-card">
+    <text class="hero-eyebrow">独立家长端</text>
+    <text class="hero-title">阳光王者家长登录</text>
+    <text class="hero-subtitle">使用现有后端接口完成孩子切换、任务审核、班级互动与奖励兑换闭环。</text>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">环境配置</text>
+      <text class="section-subtitle">支持本地联调</text>
+    </view>
+    <view class="form-stack">
+      <view class="field-box">
+        <text class="field-label">接口地址</text>
+        <input class="field-input" value="{{apiBaseUrl}}" placeholder="https://api-parent.sunnyking.example.com" bindinput="handleApiInput" />
+      </view>
+      <view class="field-box">
+        <text class="field-label">家长昵称</text>
+        <input class="field-input" value="{{displayName}}" placeholder="陈女士" bindinput="handleNameInput" />
+      </view>
+      <view class="field-box">
+        <text class="field-label">模拟微信登录</text>
+        <checkbox-group bindchange="handleToggleMock">
+          <label class="list-row">
+            <view>
+              <text class="list-row__title">使用 mock code 登录</text>
+              <text class="list-row__desc">后端未配置真实微信密钥时可直接走 `mock:*` 登录。</text>
+            </view>
+            <checkbox value="mock" checked="{{useMockWechat}}" />
+          </label>
+        </checkbox-group>
+      </view>
+      <view class="field-box" wx:if="{{useMockWechat}}">
+        <text class="field-label">模拟账号后缀</text>
+        <input class="field-input" value="{{mockWechatSuffix}}" placeholder="parent_chen" bindinput="handleSuffixInput" />
+        <text class="field-help">若使用种子数据，请填写 `parent_chen` 以命中已有家长账号。</text>
+      </view>
+      <button class="primary-button" loading="{{loggingIn}}" bindtap="handleLogin">进入家长端</button>
+    </view>
+  </view>
+</view>

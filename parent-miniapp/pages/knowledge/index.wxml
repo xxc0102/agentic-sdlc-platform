@@ -1,0 +1,45 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="hero-eyebrow">知识广场</text>
+    <text class="hero-title">家庭陪伴方法库</text>
+    <text class="hero-subtitle">围绕习惯养成、沟通方式和成长策略提供结构化内容，支持分类筛选和详情阅读。</text>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">内容分类</text>
+      <text class="section-subtitle">点击切换主题</text>
+    </view>
+    <scroll-view scroll-x enable-flex>
+      <view class="pill-row category-row">
+        <block wx:for="{{categories}}" wx:key="categoryId">
+          <view class="pill {{currentCategoryId === item.categoryId ? 'active' : ''}}" data-category-id="{{item.categoryId}}" bindtap="handleCategoryTap">{{item.name}}</view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">内容列表</text>
+      <text class="section-subtitle">分页拉取正式发布内容</text>
+    </view>
+    <view class="card-stack" wx:if="{{contents.length}}">
+      <block wx:for="{{contents}}" wx:key="contentId">
+        <view class="content-card article-card" data-content-id="{{item.contentId}}" bindtap="handleOpenDetail">
+          <image wx:if="{{item.coverUrl}}" class="cover-thumb article-cover" mode="aspectFill" src="{{item.coverUrl}}" />
+          <view class="tag-row">
+            <view class="tag" wx:if="{{item.isFeatured}}">精选</view>
+            <view class="tag">{{item.publishedAtText}}</view>
+          </view>
+          <text class="section-title article-title">{{item.title}}</text>
+          <text class="section-copy article-summary">{{item.summary || '点击查看完整内容'}}</text>
+        </view>
+      </block>
+      <button class="ghost-button load-more-button" wx:if="{{hasMore}}" bindtap="handleLoadMore">加载更多内容</button>
+    </view>
+    <empty-state wx:else title="当前分类暂无内容" description="请切换其他分类，或等待后台发布知识内容后再查看。" />
+  </view>
+
+  <bottom-nav current="home" />
+</view>

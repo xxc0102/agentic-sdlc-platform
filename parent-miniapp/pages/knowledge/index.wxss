@@ -1,0 +1,29 @@
+.category-row {
+  flex-wrap: nowrap;
+  padding-bottom: 4rpx;
+}
+
+.article-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.article-cover {
+  height: 260rpx;
+}
+
+.article-title {
+  margin-top: 4rpx;
+}
+
+.article-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.load-more-button {
+  margin-top: 12rpx;
+}

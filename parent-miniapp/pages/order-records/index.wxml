@@ -1,0 +1,47 @@
+<view class="page-shell without-nav">
+  <view class="hero-card">
+    <text class="hero-eyebrow">兑换记录</text>
+    <text class="hero-title">订单处理进度</text>
+    <text class="hero-subtitle">查看兑换申请是否通过、是否发货、是否完成兑现。</text>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">状态筛选</text>
+      <text class="section-subtitle">按订单状态快速定位</text>
+    </view>
+    <view class="pill-row">
+      <block wx:for="{{statusOptions}}" wx:key="value">
+        <view class="pill {{currentStatus === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="handleStatusTap">{{item.label}}</view>
+      </block>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">订单列表</text>
+      <text class="section-subtitle">按提交时间倒序</text>
+    </view>
+    <view class="card-stack" wx:if="{{orders.length}}">
+      <block wx:for="{{orders}}" wx:key="orderId">
+        <view class="content-card order-card {{item.highlight ? 'is-highlight' : ''}}">
+          <view class="section-head">
+            <view>
+              <text class="section-title">{{item.rewardTitle}}</text>
+              <text class="section-subtitle">{{item.rewardTypeLabelText}} · {{item.createdAtText}}</text>
+            </view>
+            <view class="status-chip {{item.status === 'APPROVED' || item.status === 'COMPLETED' ? 'is-green' : item.status === 'REJECTED' ? 'is-red' : 'is-orange'}}">{{item.statusLabel}}</view>
+          </view>
+          <view class="meta-row">
+            <text class="meta-text">订单号 {{item.orderNo}}</text>
+            <text class="meta-text">兑现状态 {{item.fulfillmentLabel}}</text>
+          </view>
+          <text class="section-copy" wx:if="{{item.promiseNote}}">家庭承诺：{{item.promiseNote}}</text>
+          <text class="section-copy" wx:if="{{item.shippingAddress}}">收货信息：{{item.shippingAddress.consignee}} {{item.shippingAddress.mobile}} {{item.shippingAddress.address}}</text>
+        </view>
+      </block>
+      <button class="ghost-button load-more-button" wx:if="{{hasMore}}" bindtap="handleLoadMore">加载更多订单</button>
+    </view>
+    <empty-state wx:else title="还没有兑换记录" description="当前账号还未提交任何兑换申请，可以先去成长商城兑换奖励。" />
+  </view>
+</view>

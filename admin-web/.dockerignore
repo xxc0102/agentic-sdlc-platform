@@ -1,0 +1,9 @@
+node_modules
+.pnpm-store
+dist
+.git
+.idea
+.vscode
+coverage
+npm-debug.log*
+pnpm-debug.log*

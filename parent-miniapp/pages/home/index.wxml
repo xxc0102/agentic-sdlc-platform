@@ -1,0 +1,92 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="hero-eyebrow">家长空间</text>
+    <text class="hero-title">{{home.displayName || '家长你好'}}</text>
+    <text class="hero-subtitle">{{activeChildName}}，今天也在稳步推进成长赛季。</text>
+  </view>
+
+  <view class="panel" wx:if="{{home.children && home.children.length}}">
+    <view class="section-head">
+      <text class="section-title">多孩子切换</text>
+      <text class="section-subtitle">当前支持一个家长管理多个孩子</text>
+    </view>
+    <child-switcher children="{{home.children}}" activeChildId="{{home.activeChild.studentId}}" bind:switch="handleSwitchChild" />
+  </view>
+
+  <view class="panel" wx:if="{{home.activeChild}}">
+    <view class="section-head">
+      <text class="section-title">当前孩子赛季概览</text>
+      <text class="section-subtitle">{{home.activeChild.className || '未分班'}} · {{home.activeChild.seasonName}}</text>
+    </view>
+    <view class="stat-grid">
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.starBalance}}</text>
+        <text class="stat-card__label">星星余额</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.lotteryTicketBalance}}</text>
+        <text class="stat-card__label">抽奖券</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.growthValueBalance}}</text>
+        <text class="stat-card__label">成长值</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.rankScore}}</text>
+        <text class="stat-card__label">段位分</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.pendingReviewCount}}</text>
+        <text class="stat-card__label">待审核</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.unreadNotificationCount}}</text>
+        <text class="stat-card__label">未读消息</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">核心入口</text>
+      <text class="section-subtitle">围绕赛季、审核、社交与商城</text>
+    </view>
+    <view class="quick-grid">
+      <block wx:for="{{quickEntries}}" wx:key="key">
+        <view class="quick-card" data-path="{{item.path}}" bindtap="handleQuickTap">
+          <text class="quick-card__title">{{item.title}}</text>
+          <text class="quick-card__desc">{{item.desc}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="panel" wx:if="{{home.activeChild}}">
+    <view class="section-head">
+      <text class="section-title">今日提醒</text>
+      <text class="section-subtitle">需要家长处理的关键事项</text>
+    </view>
+    <view class="card-stack">
+      <view class="list-row" bindtap="openApprovals">
+        <view>
+          <text class="list-row__title">待我审核</text>
+          <text class="list-row__desc">任务提交与奖励兑换都需要你手动确认。</text>
+        </view>
+        <view class="badge-dot">{{home.activeChild.pendingReviewCount}}</view>
+      </view>
+      <view class="list-row" bindtap="openNotifications">
+        <view>
+          <text class="list-row__title">消息通知</text>
+          <text class="list-row__desc">审核、奖励、互动与系统消息统一查看。</text>
+        </view>
+        <view class="badge-dot">{{home.activeChild.unreadNotificationCount}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel" wx:if="{{!home.children || !home.children.length}}">
+    <empty-state title="当前账号还未绑定孩子" description="请先通过后台创建家长与学生绑定关系，再登录家长端查看内容。" />
+  </view>
+
+  <bottom-nav current="home" unread="{{home.activeChild ? home.activeChild.unreadNotificationCount : 0}}" />
+</view>

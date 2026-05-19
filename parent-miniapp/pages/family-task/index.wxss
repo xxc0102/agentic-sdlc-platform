@@ -1,0 +1,8 @@
+.picker-like {
+  display: flex;
+  align-items: center;
+}
+
+.task-reward-row {
+  margin-top: 16rpx;
+}

@@ -1,0 +1,4983 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sunny Parent Platform API",
+    "version": "0.1.0",
+    "description": "独立家长端、教师/班级/学生后台与异步 worker 的业务后端接口契约。覆盖登录绑定、任务审核、成长结算、社交互动、榜单、知识广场、商城兑换与消息通知。"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "health"
+    },
+    {
+      "name": "auth"
+    },
+    {
+      "name": "parent"
+    },
+    {
+      "name": "tasks"
+    },
+    {
+      "name": "approvals"
+    },
+    {
+      "name": "feed"
+    },
+    {
+      "name": "leaderboards"
+    },
+    {
+      "name": "knowledge"
+    },
+    {
+      "name": "rewards"
+    },
+    {
+      "name": "notifications"
+    },
+    {
+      "name": "admin"
+    },
+    {
+      "name": "outbox"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "SortDirection": {
+        "type": "string",
+        "enum": [
+          "ASC",
+          "DESC"
+        ],
+        "description": "统一排序方向。"
+      },
+      "AccountRole": {
+        "type": "string",
+        "enum": [
+          "PARENT",
+          "TEACHER",
+          "ADMIN",
+          "STUDENT"
+        ],
+        "description": "账号角色。"
+      },
+      "AccountStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "PENDING_VERIFICATION",
+          "SUSPENDED",
+          "DISABLED"
+        ],
+        "description": "账号状态。"
+      },
+      "ParentRelation": {
+        "type": "string",
+        "enum": [
+          "FATHER",
+          "MOTHER",
+          "GRANDFATHER",
+          "GRANDMOTHER",
+          "GUARDIAN",
+          "OTHER"
+        ],
+        "description": "家长与孩子关系。"
+      },
+      "BindingStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "ACTIVE",
+          "UNBOUND",
+          "REJECTED"
+        ],
+        "description": "绑定关系状态。"
+      },
+      "TeacherRole": {
+        "type": "string",
+        "enum": [
+          "HEADTEACHER",
+          "SUBJECT_TEACHER",
+          "ASSISTANT"
+        ],
+        "description": "教师在班级内的角色。"
+      },
+      "SeasonStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "PUBLISHED",
+          "ACTIVE",
+          "FINISHED",
+          "ARCHIVED"
+        ],
+        "description": "赛季状态。"
+      },
+      "TaskAssignmentSource": {
+        "type": "string",
+        "enum": [
+          "SCHOOL",
+          "FAMILY"
+        ],
+        "description": "任务来源。"
+      },
+      "TaskAssignmentScope": {
+        "type": "string",
+        "enum": [
+          "CLASS",
+          "STUDENT"
+        ],
+        "description": "任务投放范围。"
+      },
+      "TaskAssignmentStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "PUBLISHED",
+          "CLOSED",
+          "CANCELLED"
+        ],
+        "description": "任务状态。"
+      },
+      "TaskSubmissionStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING_REVIEW",
+          "APPROVED",
+          "REJECTED",
+          "REVOKED"
+        ],
+        "description": "任务提交状态。"
+      },
+      "ApprovalTicketType": {
+        "type": "string",
+        "enum": [
+          "TASK_SUBMISSION",
+          "REWARD_ORDER"
+        ],
+        "description": "审核单类型。"
+      },
+      "ApprovalStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED",
+          "REVOKED",
+          "CANCELLED"
+        ],
+        "description": "审核单状态。"
+      },
+      "ApprovalDecision": {
+        "type": "string",
+        "enum": [
+          "APPROVE",
+          "REJECT"
+        ],
+        "description": "审核操作。"
+      },
+      "FeedPostType": {
+        "type": "string",
+        "enum": [
+          "CLASS_DYNAMIC",
+          "HOMEWORK_SHOWCASE",
+          "HONOR_MOMENT",
+          "NOTICE"
+        ],
+        "description": "班级动态类型。"
+      },
+      "ContentModerationStatus": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "PENDING",
+          "APPROVED",
+          "REJECTED",
+          "HIDDEN"
+        ],
+        "description": "内容审核状态。"
+      },
+      "LeaderboardType": {
+        "type": "string",
+        "enum": [
+          "CLASS_SEASON_STAR",
+          "CLASS_SEASON_GROWTH",
+          "CLASS_SEASON_RANK_SCORE"
+        ],
+        "description": "榜单类型。"
+      },
+      "RewardType": {
+        "type": "string",
+        "enum": [
+          "VIRTUAL",
+          "PHYSICAL",
+          "FAMILY_PROMISE"
+        ],
+        "description": "奖励类型。"
+      },
+      "RewardOrderStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED",
+          "FULFILLING",
+          "SHIPPED",
+          "COMPLETED",
+          "CANCELLED"
+        ],
+        "description": "奖励订单状态。"
+      },
+      "FulfillmentStatus": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "WAITING",
+          "PROCESSING",
+          "SHIPPED",
+          "DELIVERED",
+          "CONFIRMED"
+        ],
+        "description": "兑现履约状态。"
+      },
+      "NotificationType": {
+        "type": "string",
+        "enum": [
+          "SYSTEM",
+          "AUDIT",
+          "SOCIAL",
+          "REWARD",
+          "SEASON"
+        ],
+        "description": "消息通知类型。"
+      },
+      "NotificationStatus": {
+        "type": "string",
+        "enum": [
+          "UNREAD",
+          "READ",
+          "ARCHIVED"
+        ],
+        "description": "消息状态。"
+      },
+      "OutboxStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "PROCESSING",
+          "SUCCEEDED",
+          "FAILED",
+          "DEAD"
+        ],
+        "description": "领域事件状态。"
+      },
+      "UploadPurpose": {
+        "type": "string",
+        "enum": [
+          "TASK_SUBMISSION",
+          "FEED_POST",
+          "STUDENT_AVATAR",
+          "KNOWLEDGE_COVER",
+          "REWARD_COVER"
+        ],
+        "description": "上传素材用途。"
+      },
+      "Permission": {
+        "type": "string",
+        "enum": [
+          "parent:self",
+          "parent:children:read",
+          "parent:children:switch",
+          "task:read",
+          "task:submit",
+          "task:create-family",
+          "approval:read",
+          "approval:decide",
+          "feed:read",
+          "feed:write",
+          "feed:comment",
+          "feed:like",
+          "leaderboard:read",
+          "knowledge:read",
+          "reward:read",
+          "reward:redeem",
+          "reward:manage",
+          "notification:read",
+          "notification:write",
+          "teacher:manage",
+          "classroom:manage",
+          "student:manage",
+          "season:manage",
+          "task:assign-school",
+          "admin:all",
+          "rbac:grant",
+          "message:dispatch"
+        ],
+        "description": "权限标识。"
+      },
+      "PaginationQuery": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "sortBy": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "sortDir": {
+            "$ref": "#/components/schemas/SortDirection"
+          }
+        }
+      },
+      "AuthenticatedAccount": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "username",
+          "displayName",
+          "status",
+          "primaryRole",
+          "roles",
+          "permissions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "status": {
+            "$ref": "#/components/schemas/AccountStatus"
+          },
+          "primaryRole": {
+            "$ref": "#/components/schemas/AccountRole"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountRole"
+            }
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Permission"
+            }
+          },
+          "activeChildId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      },
+      "ParentChildCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bindingId",
+          "studentId",
+          "studentName",
+          "studentNo",
+          "relation",
+          "status",
+          "isDefault"
+        ],
+        "properties": {
+          "bindingId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "studentName": {
+            "type": "string"
+          },
+          "studentNo": {
+            "type": "string"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/ParentRelation"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BindingStatus"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "classId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "className": {
+            "type": "string"
+          },
+          "schoolName": {
+            "type": "string"
+          },
+          "seasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "seasonName": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthTokenBundle": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "accessToken",
+          "accessTokenExpiresAt",
+          "refreshToken",
+          "refreshTokenExpiresAt",
+          "account",
+          "children"
+        ],
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "accessTokenExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "refreshTokenExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "account": {
+            "$ref": "#/components/schemas/AuthenticatedAccount"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParentChildCard"
+            }
+          }
+        }
+      },
+      "PasswordLoginRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 128
+          }
+        }
+      },
+      "WechatLoginRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128
+          },
+          "nickName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "avatarUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "BindPhoneRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phone",
+          "verificationCode"
+        ],
+        "properties": {
+          "phone": {
+            "type": "string",
+            "minLength": 11,
+            "maxLength": 20
+          },
+          "verificationCode": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 10
+          }
+        }
+      },
+      "RefreshTokenRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "refreshToken"
+        ],
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 4096
+          }
+        }
+      },
+      "SwitchChildRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "studentId"
+        ],
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      },
+      "ChildSeasonOverview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "studentId",
+          "seasonId",
+          "seasonName",
+          "seasonStatus",
+          "starBalance",
+          "lotteryTicketBalance",
+          "growthValueBalance",
+          "rankScore",
+          "pendingReviewCount",
+          "taskAssignedCount",
+          "taskApprovedCount",
+          "taskRejectedCount",
+          "unreadNotificationCount"
+        ],
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "seasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "seasonName": {
+            "type": "string"
+          },
+          "seasonStatus": {
+            "$ref": "#/components/schemas/SeasonStatus"
+          },
+          "classId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "className": {
+            "type": "string"
+          },
+          "starBalance": {
+            "type": "integer"
+          },
+          "lotteryTicketBalance": {
+            "type": "integer"
+          },
+          "growthValueBalance": {
+            "type": "integer"
+          },
+          "rankScore": {
+            "type": "integer"
+          },
+          "pendingReviewCount": {
+            "type": "integer"
+          },
+          "taskAssignedCount": {
+            "type": "integer"
+          },
+          "taskApprovedCount": {
+            "type": "integer"
+          },
+          "taskRejectedCount": {
+            "type": "integer"
+          },
+          "unreadNotificationCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "ParentHomeOverview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "accountId",
+          "displayName",
+          "children"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "defaultChildId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParentChildCard"
+            }
+          },
+          "activeChild": {
+            "$ref": "#/components/schemas/ChildSeasonOverview"
+          }
+        }
+      },
+      "TaskAssignmentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assignmentId",
+          "seasonId",
+          "title",
+          "source",
+          "scope",
+          "status",
+          "requiresProof",
+          "rewardStar",
+          "rewardGrowthValue",
+          "rewardLotteryTicket",
+          "rewardRankScore"
+        ],
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "seasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/TaskAssignmentSource"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/TaskAssignmentScope"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TaskAssignmentStatus"
+          },
+          "requiresProof": {
+            "type": "boolean"
+          },
+          "rewardStar": {
+            "type": "integer"
+          },
+          "rewardGrowthValue": {
+            "type": "integer"
+          },
+          "rewardLotteryTicket": {
+            "type": "integer"
+          },
+          "rewardRankScore": {
+            "type": "integer"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "classId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "latestSubmissionStatus": {
+            "$ref": "#/components/schemas/TaskSubmissionStatus"
+          },
+          "latestSubmissionId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "latestSubmissionAttemptNo": {
+            "type": "integer"
+          }
+        }
+      },
+      "CreateFamilyTaskRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "studentId",
+          "seasonId",
+          "title"
+        ],
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "seasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string"
+          },
+          "requiresProof": {
+            "type": "boolean"
+          },
+          "rewardStar": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rewardGrowthValue": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rewardLotteryTicket": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rewardRankScore": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SubmitTaskRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "studentId"
+        ],
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "proofText": {
+            "type": "string"
+          },
+          "proofJson": {
+            "type": "object"
+          },
+          "assetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        }
+      },
+      "TaskSubmissionSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "submissionId",
+          "assignmentId",
+          "studentId",
+          "status",
+          "attemptNo",
+          "submittedAt"
+        ],
+        "properties": {
+          "submissionId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "assignmentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TaskSubmissionStatus"
+          },
+          "attemptNo": {
+            "type": "integer"
+          },
+          "proofText": {
+            "type": "string"
+          },
+          "rejectionReason": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApprovalTicketSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ticketId",
+          "ticketNo",
+          "ticketType",
+          "status",
+          "studentId",
+          "studentName",
+          "submittedAt",
+          "currentStep"
+        ],
+        "properties": {
+          "ticketId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "ticketNo": {
+            "type": "string"
+          },
+          "ticketType": {
+            "$ref": "#/components/schemas/ApprovalTicketType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalStatus"
+          },
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "studentName": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "currentStep": {
+            "type": "string"
+          },
+          "decisionNote": {
+            "type": "string"
+          },
+          "snapshot": {
+            "type": "object"
+          }
+        }
+      },
+      "ApprovalDecisionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision"
+        ],
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/ApprovalDecision"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 255
+          }
+        }
+      },
+      "ApprovalDecisionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ticketId",
+          "status",
+          "processedAt"
+        ],
+        "properties": {
+          "ticketId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalStatus"
+          },
+          "submissionStatus": {
+            "$ref": "#/components/schemas/TaskSubmissionStatus"
+          },
+          "rewardOrderStatus": {
+            "$ref": "#/components/schemas/RewardOrderStatus"
+          },
+          "affectedStudentSeasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "settlementId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "processedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FeedCommentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "commentId",
+          "postId",
+          "authorAccountId",
+          "authorName",
+          "content",
+          "moderationStatus",
+          "likeCount",
+          "replyCount",
+          "createdAt"
+        ],
+        "properties": {
+          "commentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "postId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "authorAccountId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "authorStudentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "content": {
+            "type": "string"
+          },
+          "moderationStatus": {
+            "$ref": "#/components/schemas/ContentModerationStatus"
+          },
+          "likeCount": {
+            "type": "integer"
+          },
+          "replyCount": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "parentCommentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "rootCommentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "likedByCurrentUser": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FeedPostSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "postId",
+          "classId",
+          "postType",
+          "content",
+          "authorAccountId",
+          "authorName",
+          "moderationStatus",
+          "likeCount",
+          "commentCount",
+          "publishedAt",
+          "lastInteractedAt",
+          "isPinned"
+        ],
+        "properties": {
+          "postId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "classId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "seasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "postType": {
+            "$ref": "#/components/schemas/FeedPostType"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "authorAccountId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "authorStudentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "moderationStatus": {
+            "$ref": "#/components/schemas/ContentModerationStatus"
+          },
+          "likeCount": {
+            "type": "integer"
+          },
+          "commentCount": {
+            "type": "integer"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastInteractedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isPinned": {
+            "type": "boolean"
+          },
+          "likedByCurrentUser": {
+            "type": "boolean"
+          },
+          "assetUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "latestComments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedCommentSummary"
+            }
+          }
+        }
+      },
+      "CreateFeedPostRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "classId",
+          "postType",
+          "content"
+        ],
+        "properties": {
+          "classId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "seasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "postType": {
+            "$ref": "#/components/schemas/FeedPostType"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "assetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        }
+      },
+      "CreateFeedCommentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "content"
+        ],
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parentCommentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "rootCommentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      },
+      "CreateUploadSignatureRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "purpose",
+          "fileName",
+          "contentType",
+          "contentLength"
+        ],
+        "properties": {
+          "purpose": {
+            "$ref": "#/components/schemas/UploadPurpose"
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "contentType": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "contentLength": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20971520
+          },
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      },
+      "UploadSignatureSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "uploadKey",
+          "bucket",
+          "objectKey",
+          "expiresAt",
+          "headers",
+          "method",
+          "uploadUrl"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "uploadKey": {
+            "type": "string"
+          },
+          "bucket": {
+            "type": "string"
+          },
+          "objectKey": {
+            "type": "string"
+          },
+          "publicUrl": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "formData": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "PUT",
+              "POST"
+            ]
+          },
+          "uploadUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "LeaderboardEntrySummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rankPosition",
+          "studentId",
+          "studentName",
+          "studentSeasonId",
+          "scoreValue",
+          "starBalance",
+          "growthValue",
+          "lotteryTicket",
+          "rankScore"
+        ],
+        "properties": {
+          "rankPosition": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "studentName": {
+            "type": "string"
+          },
+          "studentSeasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "scoreValue": {
+            "type": "integer"
+          },
+          "starBalance": {
+            "type": "integer"
+          },
+          "growthValue": {
+            "type": "integer"
+          },
+          "lotteryTicket": {
+            "type": "integer"
+          },
+          "rankScore": {
+            "type": "integer"
+          },
+          "deltaRank": {
+            "type": "integer"
+          }
+        }
+      },
+      "LeaderboardSnapshotSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "snapshotId",
+          "seasonId",
+          "classId",
+          "boardType",
+          "periodKey",
+          "version",
+          "totalParticipants",
+          "snapshotAt",
+          "entries"
+        ],
+        "properties": {
+          "snapshotId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "seasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "classId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "boardType": {
+            "$ref": "#/components/schemas/LeaderboardType"
+          },
+          "periodKey": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "totalParticipants": {
+            "type": "integer"
+          },
+          "snapshotAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardEntrySummary"
+            }
+          }
+        }
+      },
+      "KnowledgeCategorySummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "categoryId",
+          "code",
+          "name",
+          "sortOrder"
+        ],
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer"
+          }
+        }
+      },
+      "KnowledgeContentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contentId",
+          "categoryId",
+          "title",
+          "isFeatured",
+          "bodyJson"
+        ],
+        "properties": {
+          "contentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "categoryId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "coverUrl": {
+            "type": "string"
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "bodyJson": {
+            "type": "object"
+          }
+        }
+      },
+      "RewardItemSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rewardItemId",
+          "code",
+          "rewardType",
+          "title",
+          "priceStar",
+          "priceLotteryTicket",
+          "priceGrowthValue",
+          "stockLocked",
+          "stockUsed",
+          "requiresShipping",
+          "requiresPromiseNote"
+        ],
+        "properties": {
+          "rewardItemId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "code": {
+            "type": "string"
+          },
+          "seasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "classId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "rewardType": {
+            "$ref": "#/components/schemas/RewardType"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "priceStar": {
+            "type": "integer"
+          },
+          "priceLotteryTicket": {
+            "type": "integer"
+          },
+          "priceGrowthValue": {
+            "type": "integer"
+          },
+          "stockTotal": {
+            "type": "integer"
+          },
+          "stockLocked": {
+            "type": "integer"
+          },
+          "stockUsed": {
+            "type": "integer"
+          },
+          "perChildLimit": {
+            "type": "integer"
+          },
+          "requiresShipping": {
+            "type": "boolean"
+          },
+          "requiresPromiseNote": {
+            "type": "boolean"
+          },
+          "coverUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "ShippingAddressPayload": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "consignee",
+          "mobile",
+          "address"
+        ],
+        "properties": {
+          "consignee": {
+            "type": "string"
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateRewardOrderRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "studentId",
+          "rewardItemId",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "rewardItemId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "promiseNote": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "shippingAddress": {
+            "$ref": "#/components/schemas/ShippingAddressPayload"
+          },
+          "remark": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 80
+          }
+        }
+      },
+      "RewardOrderFulfillmentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "orderId",
+          "fulfillmentStatus"
+        ],
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "fulfillmentStatus": {
+            "type": "string",
+            "enum": [
+              "PROCESSING",
+              "SHIPPED",
+              "DELIVERED",
+              "CONFIRMED"
+            ]
+          },
+          "shippingCompany": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "trackingNo": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 255
+          }
+        }
+      },
+      "RewardOrderSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "orderId",
+          "orderNo",
+          "rewardItemId",
+          "studentId",
+          "rewardType",
+          "rewardTitle",
+          "status",
+          "fulfillmentStatus",
+          "createdAt"
+        ],
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "orderNo": {
+            "type": "string"
+          },
+          "rewardItemId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "seasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "rewardType": {
+            "$ref": "#/components/schemas/RewardType"
+          },
+          "rewardTitle": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RewardOrderStatus"
+          },
+          "fulfillmentStatus": {
+            "$ref": "#/components/schemas/FulfillmentStatus"
+          },
+          "promiseNote": {
+            "type": "string"
+          },
+          "shippingAddress": {
+            "$ref": "#/components/schemas/ShippingAddressPayload"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rejectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fulfilledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NotificationSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "notificationId",
+          "type",
+          "title",
+          "content",
+          "status",
+          "createdAt"
+        ],
+        "properties": {
+          "notificationId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NotificationType"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NotificationStatus"
+          },
+          "bizType": {
+            "type": "string"
+          },
+          "bizId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "recipientStudentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BatchNotificationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "title",
+          "content"
+        ],
+        "properties": {
+          "recipientAccountIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          "recipientStudentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          "classId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "seasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NotificationType"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "bizType": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "bizId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      },
+      "TeacherSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "teacherProfileId",
+          "accountId",
+          "teacherNo",
+          "realName",
+          "classRoles"
+        ],
+        "properties": {
+          "teacherProfileId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "accountId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "teacherNo": {
+            "type": "string"
+          },
+          "realName": {
+            "type": "string"
+          },
+          "mobile": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subjectName": {
+            "type": "string"
+          },
+          "classRoles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "classId",
+                "className",
+                "role"
+              ],
+              "properties": {
+                "classId": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                },
+                "className": {
+                  "type": "string"
+                },
+                "role": {
+                  "$ref": "#/components/schemas/TeacherRole"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClassroomSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "classId",
+          "schoolId",
+          "schoolName",
+          "gradeLevelId",
+          "gradeLevelName",
+          "code",
+          "name",
+          "enrollmentYear",
+          "studentCount"
+        ],
+        "properties": {
+          "classId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "schoolId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "schoolName": {
+            "type": "string"
+          },
+          "gradeLevelId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "gradeLevelName": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "enrollmentYear": {
+            "type": "integer"
+          },
+          "studentCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "StudentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "studentId",
+          "studentNo",
+          "realName",
+          "parentBindings"
+        ],
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "schoolId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "schoolName": {
+            "type": "string"
+          },
+          "gradeLevelId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "gradeLevelName": {
+            "type": "string"
+          },
+          "studentNo": {
+            "type": "string"
+          },
+          "realName": {
+            "type": "string"
+          },
+          "currentClassId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "currentClassName": {
+            "type": "string"
+          },
+          "parentBindings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "bindingId",
+                "parentAccountId",
+                "parentName",
+                "relation",
+                "status"
+              ],
+              "properties": {
+                "bindingId": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                },
+                "parentAccountId": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                },
+                "parentName": {
+                  "type": "string"
+                },
+                "relation": {
+                  "$ref": "#/components/schemas/ParentRelation"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/BindingStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateBindingRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parentAccountId",
+          "studentId",
+          "relation"
+        ],
+        "properties": {
+          "parentAccountId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "studentId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/ParentRelation"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 255
+          }
+        }
+      },
+      "CreateSchoolTaskAssignmentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seasonId",
+          "classId",
+          "title"
+        ],
+        "properties": {
+          "seasonId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "classId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "taskTemplateId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string"
+          },
+          "requiresProof": {
+            "type": "boolean"
+          },
+          "rewardStar": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rewardGrowthValue": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rewardLotteryTicket": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rewardRankScore": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DomainEventSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "outboxId",
+          "eventType",
+          "aggregateType",
+          "aggregateId",
+          "status",
+          "retryCount",
+          "availableAt",
+          "payload"
+        ],
+        "properties": {
+          "outboxId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "aggregateType": {
+            "type": "string"
+          },
+          "aggregateId": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OutboxStatus"
+          },
+          "retryCount": {
+            "type": "integer"
+          },
+          "availableAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "type": "object"
+          }
+        }
+      },
+      "PagedTaskAssignmentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasMore",
+          "items"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskAssignmentSummary"
+            }
+          }
+        }
+      },
+      "PagedApprovalTicketSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasMore",
+          "items"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalTicketSummary"
+            }
+          }
+        }
+      },
+      "PagedFeedPostSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasMore",
+          "items"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedPostSummary"
+            }
+          }
+        }
+      },
+      "PagedKnowledgeContentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasMore",
+          "items"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeContentSummary"
+            }
+          }
+        }
+      },
+      "PagedRewardItemSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasMore",
+          "items"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RewardItemSummary"
+            }
+          }
+        }
+      },
+      "PagedRewardOrderSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasMore",
+          "items"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RewardOrderSummary"
+            }
+          }
+        }
+      },
+      "PagedNotificationSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasMore",
+          "items"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationSummary"
+            }
+          }
+        }
+      },
+      "PagedTeacherSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasMore",
+          "items"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherSummary"
+            }
+          }
+        }
+      },
+      "PagedClassroomSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasMore",
+          "items"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassroomSummary"
+            }
+          }
+        }
+      },
+      "PagedStudentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasMore",
+          "items"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentSummary"
+            }
+          }
+        }
+      },
+      "PagedDomainEventSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasMore",
+          "items"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainEventSummary"
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "健康检查",
+        "responses": {
+          "200": {
+            "description": "服务可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "timestamp"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login/password": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "账号密码登录",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordLoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenBundle"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "后台兼容登录入口",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "userName",
+                  "password"
+                ],
+                "properties": {
+                  "userName": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "token",
+                        "refreshToken"
+                      ],
+                      "properties": {
+                        "token": {
+                          "type": "string"
+                        },
+                        "refreshToken": {
+                          "type": "string"
+                        },
+                        "userInfo": {
+                          "type": "object",
+                          "additionalProperties": true
+                        },
+                        "permissions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "menus": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login/wechat": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "微信登录",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WechatLoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenBundle"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/bind-phone": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "绑定手机号",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BindPhoneRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "绑定成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "刷新 access token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "刷新成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenBundle"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/switch-child": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "切换当前孩子",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchChildRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "切换成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenBundle"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "当前登录态",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "当前账户",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenBundle"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/uploads/sign": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "申请 OSS 上传签名与 assetId",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUploadSignatureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "签名成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSignatureSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/uploads/policy": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "上传签名兼容入口",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "fileName"
+                ],
+                "properties": {
+                  "fileName": {
+                    "type": "string"
+                  },
+                  "mimeType": {
+                    "type": "string"
+                  },
+                  "contentType": {
+                    "type": "string"
+                  },
+                  "contentLength": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "directory": {
+                    "type": "string"
+                  },
+                  "bizType": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "studentId": {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "签名成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/UploadSignatureSummary"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "fileUrl",
+                        "fileFieldName"
+                      ],
+                      "properties": {
+                        "fileUrl": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "publicUrl": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "fileFieldName": {
+                          "type": "string",
+                          "example": "file"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/parent/home": {
+      "get": {
+        "tags": [
+          "parent"
+        ],
+        "summary": "家长首页聚合",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "首页聚合",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParentHomeOverview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/home": {
+      "get": {
+        "tags": [
+          "parent"
+        ],
+        "summary": "家教平台闭环遗留兼容首页入口",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "兼容首页聚合",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParentHomeOverview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/parent/children": {
+      "get": {
+        "tags": [
+          "parent"
+        ],
+        "summary": "我的孩子列表",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "孩子列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ParentChildCard"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tutors": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "家教平台闭环遗留兼容教师列表入口",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "兼容 tutor-platform gate 校验"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "兼容教师列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tutors/{tutorId}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "家教平台闭环遗留兼容教师详情入口",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "tutorId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "兼容教师详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/needs": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "家教平台闭环遗留兼容需求列表入口",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "兼容 tutor-platform gate 校验"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "兼容需求列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders": {
+      "get": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "家教平台闭环遗留兼容订单列表入口",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "兼容 tutor-platform gate 校验"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "兼容订单列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedRewardOrderSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{orderId}": {
+      "get": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "家教平台闭环遗留兼容订单详情入口",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "兼容订单详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RewardOrderSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{orderId}/reviews": {
+      "post": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "家教平台闭环遗留兼容订单评价入口",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "兼容评价成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "reviewSubmitted"
+                      ],
+                      "properties": {
+                        "reviewSubmitted": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tutor-applications/me": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "家教平台闭环遗留兼容我的申请入口",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "兼容申请详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "msg": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks": {
+      "get": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "任务列表",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "seasonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TaskAssignmentStatus"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "支持 dueAt、publishedAt"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedTaskAssignmentSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/family": {
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "创建家庭补充任务",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFamilyTaskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "创建成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskAssignmentSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/{assignmentId}/submissions": {
+      "post": {
+        "tags": [
+          "tasks"
+        ],
+        "summary": "提交任务打卡",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assignmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitTaskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "提交成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskSubmissionSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/approvals": {
+      "get": {
+        "tags": [
+          "approvals"
+        ],
+        "summary": "待我审核列表",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "ticketType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ApprovalTicketType"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ApprovalStatus"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "支持 submittedAt"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "审核列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedApprovalTicketSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/approvals/{ticketId}/decision": {
+      "post": {
+        "tags": [
+          "approvals"
+        ],
+        "summary": "审核通过或驳回",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticketId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "审核完成",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalDecisionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feed/posts": {
+      "get": {
+        "tags": [
+          "feed"
+        ],
+        "summary": "班级动态列表",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "classId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "seasonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "支持 publishedAt、lastInteractedAt"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "动态列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedFeedPostSummary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "summary": "发布班级动态",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFeedPostRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "发布成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedPostSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feed/posts/{postId}/comments": {
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "summary": "发表评论",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFeedCommentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "评论成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedCommentSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feed/posts/{postId}/likes/toggle": {
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "summary": "切换帖子点赞",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "liked"
+                  ],
+                  "properties": {
+                    "liked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feed/comments/{commentId}/likes/toggle": {
+      "post": {
+        "tags": [
+          "feed"
+        ],
+        "summary": "切换评论点赞",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "commentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "操作成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "liked"
+                  ],
+                  "properties": {
+                    "liked": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leaderboards/latest": {
+      "get": {
+        "tags": [
+          "leaderboards"
+        ],
+        "summary": "读取最新榜单快照",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "classId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "seasonId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "boardType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/LeaderboardType"
+            }
+          },
+          {
+            "name": "periodKey",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "榜单快照",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardSnapshotSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/knowledge/categories": {
+      "get": {
+        "tags": [
+          "knowledge"
+        ],
+        "summary": "知识分类",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "分类列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KnowledgeCategorySummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/knowledge/contents": {
+      "get": {
+        "tags": [
+          "knowledge"
+        ],
+        "summary": "知识内容列表",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "featuredOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "支持 publishedAt、sortOrder"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "内容列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedKnowledgeContentSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/knowledge/contents/{contentId}": {
+      "get": {
+        "tags": [
+          "knowledge"
+        ],
+        "summary": "知识内容详情",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "contentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "内容详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeContentSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rewards/items": {
+      "get": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "奖励商城列表",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "seasonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "rewardType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RewardType"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "支持 sortOrder、publishedAt"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "奖励列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedRewardItemSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rewards/orders": {
+      "get": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "兑换记录",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/RewardOrderStatus"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "支持 createdAt"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "兑换记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedRewardOrderSummary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "发起奖励兑换",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRewardOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "兑换成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RewardOrderSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rewards/orders/fulfillment": {
+      "post": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "更新奖励履约进度",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RewardOrderFulfillmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RewardOrderSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "消息通知列表",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/NotificationStatus"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "支持 createdAt"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "消息列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedNotificationSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/dispatch": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "批量创建并派发消息",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchNotificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "count",
+                    "notificationIds"
+                  ],
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "notificationIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[0-9]+$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/{notificationId}/read": {
+      "post": {
+        "tags": [
+          "notifications"
+        ],
+        "summary": "标记消息已读",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "notificationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "标记成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/teachers": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "教师列表",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "支持 realName、createdAt"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "教师列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedTeacherSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/classes": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "班级列表",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "支持 name、enrollmentYear"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "班级列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedClassroomSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/students": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "学生列表",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "classId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "支持 realName、studentNo"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "学生列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedStudentSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/bindings": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "创建家长-孩子绑定",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBindingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "绑定成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParentChildCard"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/tasks/school": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "教师或后台创建班级任务",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSchoolTaskAssignmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "创建成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskAssignmentSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/outbox": {
+      "get": {
+        "tags": [
+          "outbox"
+        ],
+        "summary": "领域事件 outbox 列表",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/OutboxStatus"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "支持 availableAt、createdAt"
+          },
+          {
+            "name": "sortDir",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "outbox 列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedDomainEventSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

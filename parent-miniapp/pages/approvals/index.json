@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "待我审核",
+  "usingComponents": {
+    "bottom-nav": "/components/bottom-nav/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

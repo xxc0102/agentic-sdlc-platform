@@ -1,127 +1,102 @@
 from __future__ import annotations
 
-import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
-from temporalio.client import Client
 
-from app.core.config import get_settings
-from app.db.models import WorkflowRun
 from app.db.session import get_db
-from app.workflows.sdlc_workflow import SDLCWorkflow
+
+from .approvals_service import signal_run
+from .auth import require_api_access
+from .run_presenter import codex_log_payload, run_list_item, run_summary, run_to_dict
+from .run_service import (
+    RunCreateRequest,
+    RunCreateResponse,
+    WorkerContinueRequest,
+    continue_worker_or_error,
+    create_run as create_run_service,
+    get_run_or_404,
+    has_unfinished_workers,
+    latest_failure_requires_worker_resume,
+    list_recent_runs,
+    resume_worker_pipeline_or_error,
+    safe_temporal_activity_refs,
+)
+from .run_stream import build_run_stream
 
 
-router = APIRouter(prefix="/api", tags=["runs"])
-
-
-class RunCreateRequest(BaseModel):
-    requirement: str = Field(min_length=3)
-    project_path: str | None = None
-    base_ref: str = "HEAD"
-    repo_url: str | None = None
-
-
-class RunCreateResponse(BaseModel):
-    run_id: str
-    temporal_workflow_id: str
-    status: str
-
-
-def _run_to_dict(run: WorkflowRun) -> dict[str, Any]:
-    return {
-        "id": run.id,
-        "temporal_workflow_id": run.temporal_workflow_id,
-        "requirement": run.requirement,
-        "status": run.status,
-        "repo_url": run.repo_url,
-        "project_path": run.project_path,
-        "worktree_path": run.worktree_path,
-        "branch_name": run.branch_name,
-        "steps": [
-            {
-                "id": step.id,
-                "name": step.name,
-                "status": step.status,
-                "attempt": step.attempt,
-                "summary": step.summary,
-            }
-            for step in run.steps
-        ],
-        "gate_results": [
-            {
-                "id": gate.id,
-                "gate_name": gate.gate_name,
-                "command": gate.command,
-                "exit_code": gate.exit_code,
-                "log_path": gate.log_path,
-                "passed": gate.passed,
-            }
-            for gate in run.gate_results
-        ],
-        "artifacts": [
-            {
-                "id": artifact.id,
-                "kind": artifact.kind,
-                "path": artifact.path,
-                "sha256": artifact.sha256,
-            }
-            for artifact in run.artifacts
-        ],
-    }
+router = APIRouter(
+    prefix="/api",
+    tags=["runs"],
+    dependencies=[Depends(require_api_access)],
+)
 
 
 @router.post("/runs", response_model=RunCreateResponse)
-async def create_run(request: RunCreateRequest, db: Session = Depends(get_db)) -> RunCreateResponse:
-    settings = get_settings()
-    run_id = str(uuid.uuid4())
-    temporal_workflow_id = f"sdlc-{run_id}"
-    run = WorkflowRun(
-        id=run_id,
-        temporal_workflow_id=temporal_workflow_id,
-        requirement=request.requirement,
-        status="intake",
-        repo_url=request.repo_url,
-        project_path=request.project_path,
-    )
-    db.add(run)
-    db.commit()
+async def create_run(
+    request: RunCreateRequest,
+    db: Session = Depends(get_db),
+) -> RunCreateResponse:
+    try:
+        return await create_run_service(request, db)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    payload = {
-        "run_id": run_id,
-        "temporal_workflow_id": temporal_workflow_id,
-        "requirement": request.requirement,
-        "project_path": request.project_path,
-        "base_ref": request.base_ref,
-        "repo_url": request.repo_url,
-    }
-    if settings.start_temporal_workflows:
-        try:
-            client = await Client.connect(settings.temporal_address)
-            await client.start_workflow(
-                SDLCWorkflow.run,
-                payload,
-                id=temporal_workflow_id,
-                task_queue=settings.temporal_task_queue,
-            )
-        except Exception as exc:  # pragma: no cover - network/runtime boundary
-            run.status = "temporal_start_failed"
-            db.commit()
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    return RunCreateResponse(
-        run_id=run_id,
-        temporal_workflow_id=temporal_workflow_id,
-        status=run.status,
-    )
+@router.get("/runs")
+async def list_runs(limit: int = 20, db: Session = Depends(get_db)) -> dict[str, Any]:
+    runs = list_recent_runs(db, limit)
+    return {"runs": [run_list_item(run) for run in runs]}
+
+
+@router.get("/runs/{run_id}/codex-log")
+async def get_codex_log(run_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+    run = get_run_or_404(db, run_id)
+    return codex_log_payload(run)
+
+
+@router.get("/runs/{run_id}/summary")
+async def get_run_summary(run_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+    run = get_run_or_404(db, run_id)
+    temporal_activity_refs = await safe_temporal_activity_refs(run)
+    return run_summary(run, temporal_activity_refs)
+
+
+@router.get("/runs/{run_id}/stream")
+async def stream_run(run_id: str) -> StreamingResponse:
+    return build_run_stream(run_id)
+
+
+@router.post("/runs/{run_id}/workers/{worker_id}/continue")
+async def continue_worker(
+    run_id: str,
+    worker_id: str,
+    request: WorkerContinueRequest,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    get_run_or_404(db, run_id)
+    return continue_worker_or_error(run_id, worker_id, request.instruction)
+
+
+@router.post("/runs/{run_id}/resume-workers")
+async def resume_workers(
+    run_id: str,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    run = get_run_or_404(db, run_id)
+    if run.status == "failed":
+        if has_unfinished_workers(run_id) or latest_failure_requires_worker_resume(db, run_id):
+            await signal_run(run, "resume_workers", "Resume planned Codex workers.")
+            return {"status": "worker_resume_signal_sent"}
+        await signal_run(run, "resume_gates", "Resume workflow gates.")
+        return {"status": "gate_resume_signal_sent"}
+    return resume_worker_pipeline_or_error(run_id)
 
 
 @router.get("/runs/{run_id}")
 async def get_run(run_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
-    run = db.get(WorkflowRun, run_id)
-    if run is None:
-        raise HTTPException(status_code=404, detail="run not found")
-    return _run_to_dict(run)
-
+    run = get_run_or_404(db, run_id)
+    temporal_activity_refs = await safe_temporal_activity_refs(run)
+    return run_to_dict(run, temporal_activity_refs)

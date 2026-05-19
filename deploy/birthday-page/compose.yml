@@ -1,0 +1,15 @@
+name: birthday-page
+
+services:
+  birthday-page:
+    container_name: ${BIRTHDAY_CONTAINER_NAME:-birthday-page}
+    image: birthday-page:${BIRTHDAY_IMAGE_TAG:-latest}
+    build:
+      context: ../..
+      dockerfile: docker/birthday-page/Dockerfile
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      NGINX_SERVER_NAME: ${BIRTHDAY_SERVER_NAME:-_}
+    ports:
+      - "${BIRTHDAY_HTTP_PORT_BIND:-0.0.0.0:80}:80"
+    restart: unless-stopped

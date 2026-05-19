@@ -1,0 +1,98 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="hero-eyebrow">班级动态</text>
+    <text class="hero-title">真实点赞评论互动</text>
+    <text class="hero-subtitle">当前班级家长可围绕孩子成长过程发布动态、点赞和评论，形成真实社交数据。</text>
+  </view>
+
+  <view class="panel" wx:if="{{home.children && home.children.length}}">
+    <view class="section-head">
+      <text class="section-title">切换孩子</text>
+      <text class="section-subtitle">动态与班级关系跟随孩子切换</text>
+    </view>
+    <child-switcher children="{{home.children}}" activeChildId="{{home.activeChild.studentId}}" bind:switch="handleSwitchChild" />
+  </view>
+
+  <view class="panel" wx:if="{{home.activeChild}}">
+    <view class="section-head">
+      <text class="section-title">发布班级动态</text>
+      <text class="section-subtitle">{{home.activeChild.className || '未分班'}} · {{activeChildCard.studentName || '当前孩子'}}</text>
+    </view>
+    <view class="form-stack">
+      <view class="field-box">
+        <text class="field-label">动态标题</text>
+        <input class="field-input" value="{{composingTitle}}" data-field="composingTitle" placeholder="例如：今天完成了阅读打卡" bindinput="handleComposeInput" />
+      </view>
+      <view class="field-box">
+        <text class="field-label">动态内容</text>
+        <textarea class="field-textarea" value="{{composingContent}}" data-field="composingContent" placeholder="记录孩子的成长瞬间、家校互动反馈、鼓励的话" bindinput="handleComposeInput" />
+      </view>
+      <view class="field-box">
+        <view class="section-head feed-upload-head">
+          <text class="field-label">动态配图</text>
+          <button class="ghost-button feed-upload-button" bindtap="handleChooseAssets">选择图片</button>
+        </view>
+        <view class="asset-grid" wx:if="{{composingAssets.length}}">
+          <block wx:for="{{composingAssets}}" wx:key="path">
+            <view class="asset-card">
+              <image class="asset-thumb" mode="aspectFill" src="{{item.path}}" data-index="{{index}}" bindtap="handlePreviewComposingAsset" />
+              <view class="asset-remove" data-index="{{index}}" bindtap="handleRemoveAsset">移除</view>
+            </view>
+          </block>
+        </view>
+      </view>
+      <button class="primary-button" bindtap="handleCreatePost">发布动态</button>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">班级内容流</text>
+      <text class="section-subtitle">分页拉取最新动态</text>
+    </view>
+    <view class="card-stack" wx:if="{{posts.length}}">
+      <block wx:for="{{posts}}" wx:key="postId" wx:for-item="post" wx:for-index="postIndex">
+        <view class="content-card">
+          <view class="section-head">
+            <view>
+              <text class="section-title">{{post.title || post.typeLabel}}</text>
+              <text class="section-subtitle">{{post.authorName}} · {{post.publishedAtText}}</text>
+            </view>
+            <view class="status-chip is-blue">{{post.moderationHintText}}</view>
+          </view>
+          <view class="tag-row">
+            <view class="tag">{{post.typeLabel}}</view>
+            <view class="tag" wx:if="{{post.isPinned}}">置顶</view>
+          </view>
+          <text class="section-copy feed-content">{{post.content}}</text>
+          <view class="asset-grid post-asset-grid" wx:if="{{post.assetUrls && post.assetUrls.length}}">
+            <block wx:for="{{post.assetUrls}}" wx:key="*this" wx:for-item="assetUrl" wx:for-index="assetIndex">
+              <image class="asset-thumb" mode="aspectFill" src="{{assetUrl}}" data-post-index="{{postIndex}}" data-asset-index="{{assetIndex}}" bindtap="handlePreviewPostAssets" />
+            </block>
+          </view>
+          <view class="metric-inline">
+            <text class="metric-inline__item">点赞 {{post.likeCount}}</text>
+            <text class="metric-inline__item">评论 {{post.commentCount}}</text>
+            <text class="metric-inline__item">最近互动 {{post.lastInteractedAtText}}</text>
+          </view>
+          <view class="button-row">
+            <button class="secondary-button action-button" data-post-id="{{post.postId}}" bindtap="handleToggleLike">{{post.likedByCurrentUser ? '取消点赞' : '点赞'}}</button>
+            <button class="primary-button action-button" data-post-id="{{post.postId}}" bindtap="handleComment">评论互动</button>
+          </view>
+          <view class="comment-stack" wx:if="{{post.latestComments.length}}">
+            <block wx:for="{{post.latestComments}}" wx:key="commentId" wx:for-item="comment">
+              <view class="comment-bubble">
+                <text class="comment-bubble__author">{{comment.authorName}} · {{comment.createdAtText}}</text>
+                <text class="comment-bubble__content">{{comment.content}}</text>
+              </view>
+            </block>
+          </view>
+        </view>
+      </block>
+      <button class="ghost-button load-more-button" wx:if="{{hasMore}}" bindtap="handleLoadMore">加载更多动态</button>
+    </view>
+    <empty-state wx:else title="班级动态还没有内容" description="你可以先发布第一条动态，后续同班家长即可点赞、评论和互动。" />
+  </view>
+
+  <bottom-nav current="feed" unread="{{home.activeChild ? home.activeChild.unreadNotificationCount : 0}}" />
+</view>

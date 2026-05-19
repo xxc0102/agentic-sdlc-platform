@@ -1,17 +1,21 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from temporalio.client import Client
 
-from app.core.config import get_settings
-from app.db.models import WorkflowRun
 from app.db.session import get_db
-from app.workflows.sdlc_workflow import SDLCWorkflow
+
+from .approvals_service import signal_run
+from .auth import require_api_access
+from .run_service import get_run_or_404
 
 
-router = APIRouter(prefix="/api", tags=["approvals"])
+router = APIRouter(
+    prefix="/api",
+    tags=["approvals"],
+    dependencies=[Depends(require_api_access)],
+)
 
 
 class ApprovalRequest(BaseModel):
@@ -26,33 +30,43 @@ class CancelRequest(BaseModel):
     reason: str
 
 
-async def _signal(run: WorkflowRun, signal_name: str, payload: str | None) -> None:
-    settings = get_settings()
-    if not settings.start_temporal_workflows:
-        return
-    client = await Client.connect(settings.temporal_address)
-    handle = client.get_workflow_handle(run.temporal_workflow_id)
-    if signal_name == "approve_spec":
-        await handle.signal(SDLCWorkflow.approve_spec, payload)
-    elif signal_name == "reject_spec":
-        await handle.signal(SDLCWorkflow.reject_spec, payload or "")
-    elif signal_name == "cancel_run":
-        await handle.signal(SDLCWorkflow.cancel_run, payload or "cancelled")
-
-
 @router.post("/runs/{run_id}/approve-spec")
 async def approve_spec(
     run_id: str,
     request: ApprovalRequest,
     db: Session = Depends(get_db),
 ) -> dict[str, str]:
-    run = db.get(WorkflowRun, run_id)
-    if run is None:
-        raise HTTPException(status_code=404, detail="run not found")
-    await _signal(run, "approve_spec", request.feedback)
+    run = get_run_or_404(db, run_id)
+    await signal_run(run, "approve_spec", request.feedback)
     run.status = "approved"
     db.commit()
     return {"status": "approval_sent"}
+
+
+@router.post("/runs/{run_id}/approve-technical")
+async def approve_technical(
+    run_id: str,
+    request: ApprovalRequest,
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    run = get_run_or_404(db, run_id)
+    await signal_run(run, "approve_technical", request.feedback)
+    run.status = "technical_approved"
+    db.commit()
+    return {"status": "technical_approval_sent"}
+
+
+@router.post("/runs/{run_id}/reject-technical")
+async def reject_technical(
+    run_id: str,
+    request: RejectionRequest,
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    run = get_run_or_404(db, run_id)
+    await signal_run(run, "reject_technical", request.feedback)
+    run.status = "technical_rejected"
+    db.commit()
+    return {"status": "technical_rejection_sent"}
 
 
 @router.post("/runs/{run_id}/reject-spec")
@@ -61,13 +75,37 @@ async def reject_spec(
     request: RejectionRequest,
     db: Session = Depends(get_db),
 ) -> dict[str, str]:
-    run = db.get(WorkflowRun, run_id)
-    if run is None:
-        raise HTTPException(status_code=404, detail="run not found")
-    await _signal(run, "reject_spec", request.feedback)
+    run = get_run_or_404(db, run_id)
+    await signal_run(run, "reject_spec", request.feedback)
     run.status = "spec_rejected"
     db.commit()
     return {"status": "rejection_sent"}
+
+
+@router.post("/runs/{run_id}/approve-deploy")
+async def approve_deploy(
+    run_id: str,
+    request: ApprovalRequest,
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    run = get_run_or_404(db, run_id)
+    await signal_run(run, "approve_deploy", request.feedback)
+    run.status = "deploy_approved"
+    db.commit()
+    return {"status": "deploy_approval_sent"}
+
+
+@router.post("/runs/{run_id}/reject-deploy")
+async def reject_deploy(
+    run_id: str,
+    request: RejectionRequest,
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    run = get_run_or_404(db, run_id)
+    await signal_run(run, "reject_deploy", request.feedback)
+    run.status = "deploy_rejected"
+    db.commit()
+    return {"status": "deploy_rejection_sent"}
 
 
 @router.post("/runs/{run_id}/cancel")
@@ -76,11 +114,8 @@ async def cancel_run(
     request: CancelRequest,
     db: Session = Depends(get_db),
 ) -> dict[str, str]:
-    run = db.get(WorkflowRun, run_id)
-    if run is None:
-        raise HTTPException(status_code=404, detail="run not found")
-    await _signal(run, "cancel_run", request.reason)
+    run = get_run_or_404(db, run_id)
+    await signal_run(run, "cancel_run", request.reason)
     run.status = "cancelled"
     db.commit()
     return {"status": "cancel_sent"}
-

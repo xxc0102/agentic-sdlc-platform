@@ -1,0 +1,76 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="hero-eyebrow">成长赛季</text>
+    <text class="hero-title">{{home.activeChild.seasonName || '赛季任务总览'}}</text>
+    <text class="hero-subtitle">班级统一任务与家庭补充任务都会汇总到这里，提交后统一进入家长审核。</text>
+  </view>
+
+  <view class="panel" wx:if="{{home.children && home.children.length}}">
+    <view class="section-head">
+      <text class="section-title">切换孩子</text>
+      <text class="section-subtitle">任务列表跟随当前孩子变化</text>
+    </view>
+    <child-switcher children="{{home.children}}" activeChildId="{{home.activeChild.studentId}}" bind:switch="handleSwitchChild" />
+  </view>
+
+  <view class="panel" wx:if="{{home.activeChild}}">
+    <view class="section-head">
+      <text class="section-title">赛季进度</text>
+      <text class="section-subtitle">{{home.activeChild.className}} · {{home.activeChild.seasonStatus}}</text>
+    </view>
+    <view class="stat-grid">
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.taskAssignedCount}}</text>
+        <text class="stat-card__label">已布置任务</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.taskApprovedCount}}</text>
+        <text class="stat-card__label">已通过</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.taskRejectedCount}}</text>
+        <text class="stat-card__label">已驳回</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-card__value">{{home.activeChild.pendingReviewCount}}</text>
+        <text class="stat-card__label">待审核</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">任务列表</text>
+      <text class="section-subtitle">按当前孩子拉取真实任务</text>
+    </view>
+    <view class="card-stack" wx:if="{{tasks.length}}">
+      <block wx:for="{{tasks}}" wx:key="assignmentId">
+        <view class="panel task-card">
+          <view class="section-head">
+            <view>
+              <text class="section-title">{{item.title}}</text>
+              <text class="section-subtitle">{{item.sourceLabel}} · 截止 {{item.dueAtText}}</text>
+            </view>
+            <view class="status-chip is-{{item.progressTone}}">{{item.progressLabel}}</view>
+          </view>
+          <text class="task-desc">{{item.description || '暂无补充说明'}}</text>
+          <view class="pill-row">
+            <view class="pill">+{{item.rewardStar}} 星星</view>
+            <view class="pill">+{{item.rewardGrowthValue}} 成长值</view>
+            <view class="pill">+{{item.rewardLotteryTicket}} 抽奖券</view>
+            <view class="pill">+{{item.rewardRankScore}} 段位分</view>
+          </view>
+          <view class="button-row task-proof-row" wx:if="{{item.proofAssetUrls && item.proofAssetUrls.length}}">
+            <button class="ghost-button" data-index="{{index}}" bindtap="handlePreviewTaskAssets">查看已提交凭证</button>
+          </view>
+          <view class="button-row" wx:if="{{!item.latestSubmissionStatus || item.latestSubmissionStatus === 'REJECTED'}}">
+            <button class="primary-button" data-assignment-id="{{item.assignmentId}}" bindtap="handleSubmitTask">提交任务</button>
+          </view>
+        </view>
+      </block>
+    </view>
+    <empty-state wx:else title="当前孩子暂无任务" description="可前往家庭补充任务页给自己孩子补充布置任务。" />
+  </view>
+
+  <bottom-nav current="season" unread="{{home.activeChild ? home.activeChild.unreadNotificationCount : 0}}" />
+</view>

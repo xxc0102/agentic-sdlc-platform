@@ -1,0 +1,5 @@
+services:
+  admin-web:
+    build:
+      context: .
+      dockerfile: docker/ordering-system/Dockerfile.admin-web-prebuilt

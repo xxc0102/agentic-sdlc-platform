@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "rootDir": "../..",
+    "outDir": "../../dist",
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "sourceMap": true
+  },
+  "include": [
+    "../../worker/src/**/*.ts",
+    "../../shared-contracts/src/**/*.ts"
+  ],
+  "exclude": [
+    "**/test/**",
+    "**/dist/**",
+    "**/node_modules/**"
+  ]
+}

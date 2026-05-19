@@ -1,0 +1,15 @@
+{
+  "name": "@sunny-parent/shared-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.12.1",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "typecheck": "node ../scripts/run-local-tsc.mjs shared-contracts/tsconfig.json shared-contracts",
+    "verify": "npm run test && npm run typecheck"
+  }
+}

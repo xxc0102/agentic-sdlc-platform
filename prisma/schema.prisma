@@ -1,0 +1,1493 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("PARENT_PLATFORM_DATABASE_URL")
+}
+
+enum AccountStatus {
+  ACTIVE
+  PENDING_VERIFICATION
+  SUSPENDED
+  DISABLED
+}
+
+enum AccountRole {
+  PARENT
+  TEACHER
+  ADMIN
+  STUDENT
+}
+
+enum AssetPurpose {
+  AVATAR
+  POST
+  TASK_PROOF
+  KNOWLEDGE
+  REWARD
+  ICON
+  OTHER
+}
+
+enum Gender {
+  UNKNOWN
+  MALE
+  FEMALE
+}
+
+enum ParentRelation {
+  FATHER
+  MOTHER
+  GRANDFATHER
+  GRANDMOTHER
+  GUARDIAN
+  OTHER
+}
+
+enum BindingStatus {
+  PENDING
+  ACTIVE
+  UNBOUND
+  REJECTED
+}
+
+enum ClassMemberStatus {
+  ACTIVE
+  LEFT
+  GRADUATED
+}
+
+enum TeacherRole {
+  HEADTEACHER
+  SUBJECT_TEACHER
+  ASSISTANT
+}
+
+enum SeasonStatus {
+  DRAFT
+  PUBLISHED
+  ACTIVE
+  FINISHED
+  ARCHIVED
+}
+
+enum TaskAssignmentSource {
+  SCHOOL
+  FAMILY
+}
+
+enum TaskAssignmentScope {
+  CLASS
+  STUDENT
+}
+
+enum TaskAssignmentStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  CANCELLED
+}
+
+enum TaskSubmissionStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  REVOKED
+}
+
+enum ApprovalTicketType {
+  TASK_SUBMISSION
+  REWARD_ORDER
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REVOKED
+  CANCELLED
+}
+
+enum ApprovalAction {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  REVOKED
+  RESUBMITTED
+  COMMENTED
+}
+
+enum GrowthAssetType {
+  STAR
+  LOTTERY_TICKET
+  GROWTH_VALUE
+  RANK_SCORE
+}
+
+enum GrowthSourceType {
+  TASK_APPROVAL
+  REWARD_REDEEM
+  MANUAL_ADJUST
+  ROLLBACK
+  SEASON_INIT
+}
+
+enum SettlementStatus {
+  APPLIED
+  ROLLED_BACK
+}
+
+enum LeaderboardType {
+  CLASS_SEASON_STAR
+  CLASS_SEASON_GROWTH
+  CLASS_SEASON_RANK_SCORE
+}
+
+enum SnapshotStatus {
+  BUILDING
+  READY
+  FAILED
+}
+
+enum ContentModerationStatus {
+  NONE
+  PENDING
+  APPROVED
+  REJECTED
+  HIDDEN
+}
+
+enum FeedPostType {
+  CLASS_DYNAMIC
+  HOMEWORK_SHOWCASE
+  HONOR_MOMENT
+  NOTICE
+}
+
+enum FeedVisibility {
+  CLASS_ONLY
+}
+
+enum KnowledgeContentStatus {
+  DRAFT
+  PUBLISHED
+  OFFLINE
+}
+
+enum RewardType {
+  VIRTUAL
+  PHYSICAL
+  FAMILY_PROMISE
+}
+
+enum RewardItemStatus {
+  DRAFT
+  ACTIVE
+  OFFLINE
+}
+
+enum RewardOrderStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  FULFILLING
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+enum FulfillmentStatus {
+  NONE
+  WAITING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CONFIRMED
+}
+
+enum NotificationType {
+  SYSTEM
+  AUDIT
+  SOCIAL
+  REWARD
+  SEASON
+}
+
+enum NotificationStatus {
+  UNREAD
+  READ
+  ARCHIVED
+}
+
+enum SettingValueType {
+  STRING
+  NUMBER
+  BOOLEAN
+  JSON
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  DEAD
+}
+
+enum CoffeeStoreStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum CoffeeSpecSelectionMode {
+  SINGLE
+  MULTIPLE
+}
+
+enum CoffeeProductStatus {
+  ACTIVE
+  OFF_SHELF
+  SOLD_OUT
+}
+
+enum CoffeeOrderFulfillmentType {
+  DINE_IN
+  TAKEAWAY
+}
+
+enum CoffeeOrderStatus {
+  WAITING_PREPARATION
+  PREPARING
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum CoffeePaymentMethod {
+  VIRTUAL
+  CASH
+  WECHAT
+  ALIPAY
+  CARD
+}
+
+enum CoffeePaymentStatus {
+  PENDING
+  PAID
+  PARTIALLY_REFUNDED
+  REFUNDED
+  VOIDED
+}
+
+enum CoffeeOrderRefundStatus {
+  NONE
+  PARTIAL
+  FULL
+}
+
+enum CoffeeRefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum CoffeeStatusLogType {
+  ORDER
+  PAYMENT
+  REFUND
+}
+
+enum CoffeeDailySequenceType {
+  PICKUP_NUMBER
+}
+
+model MediaAsset {
+  id                 BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  objectKey          String       @unique(map: "uk_media_assets_object_key") @map("object_key") @db.VarChar(255)
+  bucket             String       @db.VarChar(80)
+  fileName           String       @map("file_name") @db.VarChar(255)
+  mimeType           String       @map("mime_type") @db.VarChar(120)
+  fileSize           Int          @map("file_size") @db.UnsignedInt
+  checksumSha256     String?      @map("checksum_sha256") @db.Char(64)
+  purpose            AssetPurpose @default(OTHER)
+  width              Int?         @db.UnsignedInt
+  height             Int?         @db.UnsignedInt
+  createdAt          DateTime     @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt          DateTime     @updatedAt @map("updated_at") @db.DateTime(3)
+  accounts           Account[]
+  feedPosts          FeedPostAsset[]
+  rewardItems        RewardItem[]
+  knowledgeContents  KnowledgeContent[]
+  students           Student[]
+  taskSubmissionRefs TaskSubmissionAsset[]
+  coffeeProducts     CoffeeProduct[]
+
+  @@map("media_assets")
+}
+
+model Account {
+  id                     BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  username               String                  @unique(map: "uk_accounts_username") @db.VarChar(40)
+  displayName            String                  @map("display_name") @db.VarChar(80)
+  passwordHash           String?                 @map("password_hash") @db.VarChar(255)
+  phone                  String?                 @unique(map: "uk_accounts_phone") @db.VarChar(20)
+  email                  String?                 @unique(map: "uk_accounts_email") @db.VarChar(120)
+  wechatOpenId           String?                 @unique(map: "uk_accounts_wechat_open_id") @map("wechat_open_id") @db.VarChar(64)
+  wechatUnionId          String?                 @unique(map: "uk_accounts_wechat_union_id") @map("wechat_union_id") @db.VarChar(64)
+  avatarAssetId          BigInt?                 @map("avatar_asset_id") @db.UnsignedBigInt
+  status                 AccountStatus           @default(ACTIVE)
+  isPhoneVerified        Boolean                 @default(false) @map("is_phone_verified")
+  lastLoginAt            DateTime?               @map("last_login_at") @db.DateTime(3)
+  createdAt              DateTime                @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt              DateTime                @updatedAt @map("updated_at") @db.DateTime(3)
+  avatarAsset            MediaAsset?             @relation(fields: [avatarAssetId], references: [id])
+  approvalActions        ApprovalActionLog[]
+  approvalDecisions      ApprovalTicket[]        @relation("ApprovalDecisionBy")
+  approvalTicketsAsParent ApprovalTicket[]       @relation("ApprovalParentAccount")
+  authoredComments       FeedComment[]
+  receivedNotifications  NotificationMessage[]
+  authoredPostLikes      PostLike[]
+  authoredCommentLikes   CommentLike[]
+  authoredPosts          FeedPost[]
+  createdTaskTemplates   TaskTemplate[]          @relation("TaskTemplateCreatedBy")
+  rewardOrdersAsParent   RewardOrder[]
+  createdOutboxEvents    DomainEventOutbox[]     @relation("OutboxCreatedBy")
+  parentBindings         ParentChildBinding[]    @relation("ParentBindings")
+  parentProfile          ParentProfile?
+  rewardOrderLogs        RewardOrderStatusLog[]
+  roleAssignments        AccountRoleAssignment[] @relation("AccountRoleOwner")
+  grantedRoleAssignments AccountRoleAssignment[] @relation("AccountRoleGrantedBy")
+  submittedTasks         TaskSubmission[]        @relation("TaskSubmittedBy")
+  taskAssignments        TaskAssignment[]        @relation("TaskCreatedBy")
+  teacherProfile         TeacherProfile?
+  coffeeStoreAdministrators CoffeeStoreAdministrator[]
+  coffeeOrdersCreated    CoffeeOrder[]
+  coffeePaymentRecordsOperated CoffeePaymentRecord[]
+  coffeeRefundRecordsOperated CoffeeRefundRecord[]
+  coffeeStatusLogsActed  CoffeeStatusLog[]
+
+  @@index([status, createdAt], map: "idx_accounts_status_created_at")
+  @@map("accounts")
+}
+
+model AccountRoleAssignment {
+  accountId          BigInt   @map("account_id") @db.UnsignedBigInt
+  role               AccountRole
+  grantedByAccountId BigInt?  @map("granted_by_account_id") @db.UnsignedBigInt
+  grantedAt          DateTime @default(now()) @map("granted_at") @db.DateTime(3)
+  isPrimary          Boolean  @default(false) @map("is_primary")
+  account            Account  @relation("AccountRoleOwner", fields: [accountId], references: [id])
+  grantedByAccount   Account? @relation("AccountRoleGrantedBy", fields: [grantedByAccountId], references: [id])
+
+  @@id([accountId, role])
+  @@index([role, grantedAt], map: "idx_account_roles_role_granted_at")
+  @@map("account_roles")
+}
+
+model ParentProfile {
+  id                BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  accountId         BigInt          @unique(map: "uk_parent_profiles_account_id") @map("account_id") @db.UnsignedBigInt
+  relationLabel     String?         @map("relation_label") @db.VarChar(30)
+  defaultRelation   ParentRelation? @map("default_relation")
+  remark            String?         @db.VarChar(255)
+  createdAt         DateTime        @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt         DateTime        @updatedAt @map("updated_at") @db.DateTime(3)
+  account           Account         @relation(fields: [accountId], references: [id])
+
+  @@map("parent_profiles")
+}
+
+model TeacherProfile {
+  id               BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  accountId        BigInt       @unique(map: "uk_teacher_profiles_account_id") @map("account_id") @db.UnsignedBigInt
+  teacherNo        String       @unique(map: "uk_teacher_profiles_teacher_no") @map("teacher_no") @db.VarChar(40)
+  realName         String       @map("real_name") @db.VarChar(80)
+  mobile           String?      @db.VarChar(20)
+  title            String?      @db.VarChar(80)
+  subjectName      String?      @map("subject_name") @db.VarChar(80)
+  isActive         Boolean      @default(true) @map("is_active")
+  createdAt        DateTime     @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.DateTime(3)
+  account          Account      @relation(fields: [accountId], references: [id])
+  classAssignments ClassTeacher[]
+
+  @@index([isActive, realName], map: "idx_teacher_profiles_active_real_name")
+  @@map("teacher_profiles")
+}
+
+model School {
+  id          BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  code        String     @unique(map: "uk_schools_code") @db.VarChar(50)
+  name        String     @db.VarChar(120)
+  cityName    String?    @map("city_name") @db.VarChar(80)
+  districtName String?   @map("district_name") @db.VarChar(80)
+  address     String?    @db.VarChar(255)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.DateTime(3)
+  classrooms  Classroom[]
+  students    Student[]
+
+  @@map("schools")
+}
+
+model GradeLevel {
+  id         BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  code       String      @unique(map: "uk_grade_levels_code") @db.VarChar(50)
+  name       String      @db.VarChar(80)
+  sortOrder  Int         @default(0) @map("sort_order") @db.UnsignedSmallInt
+  createdAt  DateTime    @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt  DateTime    @updatedAt @map("updated_at") @db.DateTime(3)
+  classrooms Classroom[]
+  students   Student[]
+
+  @@index([sortOrder, id], map: "idx_grade_levels_sort_order_id")
+  @@map("grade_levels")
+}
+
+model Classroom {
+  id                BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  schoolId          BigInt            @map("school_id") @db.UnsignedBigInt
+  gradeLevelId      BigInt            @map("grade_level_id") @db.UnsignedBigInt
+  code              String            @db.VarChar(50)
+  name              String            @db.VarChar(80)
+  enrollmentYear    Int               @map("enrollment_year") @db.UnsignedSmallInt
+  isGraduated       Boolean           @default(false) @map("is_graduated")
+  createdAt         DateTime          @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.DateTime(3)
+  classPosts        FeedPost[]
+  classStudents     ClassStudent[]
+  classTeachers     ClassTeacher[]
+  leaderboardRows   LeaderboardSnapshotEntry[]
+  leaderboardShots  LeaderboardSnapshot[]
+  rewardItems       RewardItem[]
+  school            School            @relation(fields: [schoolId], references: [id])
+  gradeLevel        GradeLevel        @relation(fields: [gradeLevelId], references: [id])
+  seasons           StudentSeason[]
+  taskAssignments   TaskAssignment[]
+
+  @@unique([schoolId, code], map: "uk_classrooms_school_id_code")
+  @@index([schoolId, gradeLevelId, name], map: "idx_classrooms_school_grade_name")
+  @@map("classrooms")
+}
+
+model ClassTeacher {
+  id               BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  classId          BigInt         @map("class_id") @db.UnsignedBigInt
+  teacherProfileId BigInt         @map("teacher_profile_id") @db.UnsignedBigInt
+  role             TeacherRole
+  subjectName      String?        @map("subject_name") @db.VarChar(80)
+  startedAt        DateTime       @map("started_at") @db.DateTime(3)
+  endedAt          DateTime?      @map("ended_at") @db.DateTime(3)
+  classroom        Classroom      @relation(fields: [classId], references: [id])
+  teacherProfile   TeacherProfile @relation(fields: [teacherProfileId], references: [id])
+
+  @@index([classId, role, endedAt], map: "idx_class_teachers_class_role_ended_at")
+  @@index([teacherProfileId, endedAt], map: "idx_class_teachers_teacher_ended_at")
+  @@map("class_teachers")
+}
+
+model Student {
+  id                  BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  schoolId            BigInt?                 @map("school_id") @db.UnsignedBigInt
+  currentGradeLevelId BigInt?                 @map("current_grade_level_id") @db.UnsignedBigInt
+  studentNo           String                  @map("student_no") @db.VarChar(40)
+  realName            String                  @map("real_name") @db.VarChar(80)
+  gender              Gender                  @default(UNKNOWN)
+  birthday            DateTime?               @db.Date
+  avatarAssetId       BigInt?                 @map("avatar_asset_id") @db.UnsignedBigInt
+  isActive            Boolean                 @default(true) @map("is_active")
+  createdAt           DateTime                @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt           DateTime                @updatedAt @map("updated_at") @db.DateTime(3)
+  approvalTickets     ApprovalTicket[]
+  avatarAsset         MediaAsset?             @relation(fields: [avatarAssetId], references: [id])
+  classMemberships    ClassStudent[]
+  commentLikes        CommentLike[]
+  feedComments        FeedComment[]
+  feedPosts           FeedPost[]
+  growthLedgerEntries GrowthLedgerEntry[]
+  growthSettlements   GrowthSettlement[]
+  leaderboardEntries  LeaderboardSnapshotEntry[]
+  notificationRecords NotificationMessage[]
+  parentBindings      ParentChildBinding[]    @relation("StudentBindings")
+  postLikes           PostLike[]
+  rewardOrders        RewardOrder[]
+  school              School?                 @relation(fields: [schoolId], references: [id])
+  gradeLevel          GradeLevel?             @relation(fields: [currentGradeLevelId], references: [id])
+  seasons             StudentSeason[]
+  submissions         TaskSubmission[]
+  taskAssignments     TaskAssignment[]
+
+  @@unique([schoolId, studentNo], map: "uk_students_school_id_student_no")
+  @@index([realName, isActive], map: "idx_students_real_name_active")
+  @@map("students")
+}
+
+model ParentChildBinding {
+  id               BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  parentAccountId  BigInt         @map("parent_account_id") @db.UnsignedBigInt
+  studentId        BigInt         @map("student_id") @db.UnsignedBigInt
+  relation         ParentRelation
+  isDefault        Boolean        @default(false) @map("is_default")
+  status           BindingStatus  @default(ACTIVE)
+  boundAt          DateTime       @default(now()) @map("bound_at") @db.DateTime(3)
+  unboundAt        DateTime?      @map("unbound_at") @db.DateTime(3)
+  note             String?        @db.VarChar(255)
+  parentAccount    Account        @relation("ParentBindings", fields: [parentAccountId], references: [id])
+  student          Student        @relation("StudentBindings", fields: [studentId], references: [id])
+
+  @@unique([parentAccountId, studentId], map: "uk_parent_child_bindings_parent_student")
+  @@index([studentId, status], map: "idx_parent_child_bindings_student_status")
+  @@index([parentAccountId, status, isDefault], map: "idx_parent_child_bindings_parent_status_default")
+  @@map("parent_child_bindings")
+}
+
+model ClassStudent {
+  id         BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  classId    BigInt            @map("class_id") @db.UnsignedBigInt
+  studentId  BigInt            @map("student_id") @db.UnsignedBigInt
+  seatNo     Int?              @map("seat_no") @db.UnsignedSmallInt
+  joinedAt   DateTime          @map("joined_at") @db.DateTime(3)
+  leftAt     DateTime?         @map("left_at") @db.DateTime(3)
+  status     ClassMemberStatus @default(ACTIVE)
+  classroom  Classroom         @relation(fields: [classId], references: [id])
+  student    Student           @relation(fields: [studentId], references: [id])
+
+  @@unique([classId, studentId, joinedAt], map: "uk_class_students_class_student_joined_at")
+  @@index([studentId, status], map: "idx_class_students_student_status")
+  @@index([classId, status, seatNo], map: "idx_class_students_class_status_seat_no")
+  @@map("class_students")
+}
+
+model Season {
+  id                BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  code              String                @unique(map: "uk_seasons_code") @db.VarChar(50)
+  name              String                @db.VarChar(120)
+  description       String?               @db.Text
+  status            SeasonStatus          @default(DRAFT)
+  startsAt          DateTime              @map("starts_at") @db.DateTime(3)
+  endsAt            DateTime              @map("ends_at") @db.DateTime(3)
+  createdAt         DateTime              @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt         DateTime              @updatedAt @map("updated_at") @db.DateTime(3)
+  feedPosts         FeedPost[]
+  growthLedgerEntries GrowthLedgerEntry[]
+  growthSettlements GrowthSettlement[]
+  leaderboardShots  LeaderboardSnapshot[]
+  rewardOrders      RewardOrder[]
+  rewardItems       RewardItem[]
+  studentSeasons    StudentSeason[]
+  taskAssignments   TaskAssignment[]
+  taskSubmissions   TaskSubmission[]
+  taskTemplates     TaskTemplate[]
+
+  @@index([status, startsAt], map: "idx_seasons_status_starts_at")
+  @@map("seasons")
+}
+
+model StudentSeason {
+  id                          BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  studentId                   BigInt                    @map("student_id") @db.UnsignedBigInt
+  seasonId                    BigInt                    @map("season_id") @db.UnsignedBigInt
+  classId                     BigInt?                   @map("class_id") @db.UnsignedBigInt
+  currentStarBalance          Int                       @default(0) @map("current_star_balance") @db.UnsignedInt
+  currentLotteryTicketBalance Int                       @default(0) @map("current_lottery_ticket_balance") @db.UnsignedInt
+  currentGrowthValueBalance   Int                       @default(0) @map("current_growth_value_balance") @db.UnsignedInt
+  currentRankScore            Int                       @default(0) @map("current_rank_score") @db.UnsignedInt
+  taskAssignedCount           Int                       @default(0) @map("task_assigned_count") @db.UnsignedInt
+  taskApprovedCount           Int                       @default(0) @map("task_approved_count") @db.UnsignedInt
+  taskRejectedCount           Int                       @default(0) @map("task_rejected_count") @db.UnsignedInt
+  pendingReviewCount          Int                       @default(0) @map("pending_review_count") @db.UnsignedInt
+  lastSettledAt               DateTime?                 @map("last_settled_at") @db.DateTime(3)
+  createdAt                   DateTime                  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt                   DateTime                  @updatedAt @map("updated_at") @db.DateTime(3)
+  classroom                   Classroom?                @relation(fields: [classId], references: [id])
+  growthLedgerEntries         GrowthLedgerEntry[]
+  leaderboardEntries          LeaderboardSnapshotEntry[]
+  growthSettlements           GrowthSettlement[]
+  season                      Season                    @relation(fields: [seasonId], references: [id])
+  student                     Student                   @relation(fields: [studentId], references: [id])
+
+  @@unique([studentId, seasonId], map: "uk_student_seasons_student_season")
+  @@index([seasonId, classId, currentRankScore, id], map: "idx_student_seasons_season_class_rank_score")
+  @@index([seasonId, classId, currentStarBalance, id], map: "idx_student_seasons_season_class_star_balance")
+  @@index([studentId, updatedAt], map: "idx_student_seasons_student_updated_at")
+  @@map("student_seasons")
+}
+
+model TaskTemplate {
+  id                      BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  seasonId                BigInt?              @map("season_id") @db.UnsignedBigInt
+  createdByAccountId      BigInt?              @map("created_by_account_id") @db.UnsignedBigInt
+  title                   String               @db.VarChar(120)
+  description             String?              @db.Text
+  defaultRewardStar       Int                  @default(0) @map("default_reward_star") @db.UnsignedInt
+  defaultRewardGrowth     Int                  @default(0) @map("default_reward_growth") @db.UnsignedInt
+  defaultRewardTicket     Int                  @default(0) @map("default_reward_ticket") @db.UnsignedInt
+  defaultRewardRankScore  Int                  @default(0) @map("default_reward_rank_score") @db.UnsignedInt
+  isEnabled               Boolean              @default(true) @map("is_enabled")
+  createdAt               DateTime             @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt               DateTime             @updatedAt @map("updated_at") @db.DateTime(3)
+  createdByAccount        Account?             @relation("TaskTemplateCreatedBy", fields: [createdByAccountId], references: [id])
+  season                  Season?              @relation(fields: [seasonId], references: [id])
+  assignments             TaskAssignment[]
+
+  @@index([seasonId, isEnabled, id], map: "idx_task_templates_season_enabled_id")
+  @@map("task_templates")
+}
+
+model TaskAssignment {
+  id                     BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  taskTemplateId         BigInt?              @map("task_template_id") @db.UnsignedBigInt
+  seasonId               BigInt               @map("season_id") @db.UnsignedBigInt
+  classId                BigInt?              @map("class_id") @db.UnsignedBigInt
+  studentId              BigInt?              @map("student_id") @db.UnsignedBigInt
+  createdByAccountId     BigInt               @map("created_by_account_id") @db.UnsignedBigInt
+  source                 TaskAssignmentSource
+  scope                  TaskAssignmentScope
+  title                  String               @db.VarChar(120)
+  description            String?              @db.Text
+  requiresProof          Boolean              @default(true) @map("requires_proof")
+  rewardStar             Int                  @default(0) @map("reward_star") @db.UnsignedInt
+  rewardGrowthValue      Int                  @default(0) @map("reward_growth_value") @db.UnsignedInt
+  rewardLotteryTicket    Int                  @default(0) @map("reward_lottery_ticket") @db.UnsignedInt
+  rewardRankScore        Int                  @default(0) @map("reward_rank_score") @db.UnsignedInt
+  startsAt               DateTime?            @map("starts_at") @db.DateTime(3)
+  dueAt                  DateTime?            @map("due_at") @db.DateTime(3)
+  status                 TaskAssignmentStatus @default(PUBLISHED)
+  publishedAt            DateTime             @default(now()) @map("published_at") @db.DateTime(3)
+  closedAt               DateTime?            @map("closed_at") @db.DateTime(3)
+  createdAt              DateTime             @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt              DateTime             @updatedAt @map("updated_at") @db.DateTime(3)
+  classroom              Classroom?           @relation(fields: [classId], references: [id])
+  creatorAccount         Account              @relation("TaskCreatedBy", fields: [createdByAccountId], references: [id])
+  season                 Season               @relation(fields: [seasonId], references: [id])
+  student                Student?             @relation(fields: [studentId], references: [id])
+  taskTemplate           TaskTemplate?        @relation(fields: [taskTemplateId], references: [id])
+  submissions            TaskSubmission[]
+
+  @@index([seasonId, classId, status, dueAt, id], map: "idx_task_assignments_season_class_status_due_at")
+  @@index([studentId, status, publishedAt, id], map: "idx_task_assignments_student_status_published_at")
+  @@index([source, status, publishedAt, id], map: "idx_task_assignments_source_status_published_at")
+  @@map("task_assignments")
+}
+
+model TaskSubmission {
+  id                    BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  taskAssignmentId      BigInt               @map("task_assignment_id") @db.UnsignedBigInt
+  seasonId              BigInt               @map("season_id") @db.UnsignedBigInt
+  studentId             BigInt               @map("student_id") @db.UnsignedBigInt
+  submittedByAccountId  BigInt?              @map("submitted_by_account_id") @db.UnsignedBigInt
+  attemptNo             Int                  @default(1) @map("attempt_no") @db.UnsignedSmallInt
+  proofText             String?              @map("proof_text") @db.Text
+  proofJson             Json?                @map("proof_json")
+  status                TaskSubmissionStatus @default(PENDING_REVIEW)
+  rejectionReason       String?              @map("rejection_reason") @db.VarChar(255)
+  submittedAt           DateTime             @default(now()) @map("submitted_at") @db.DateTime(3)
+  reviewedAt            DateTime?            @map("reviewed_at") @db.DateTime(3)
+  createdAt             DateTime             @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt             DateTime             @updatedAt @map("updated_at") @db.DateTime(3)
+  approvalTicket        ApprovalTicket?
+  assets                TaskSubmissionAsset[]
+  season                Season               @relation(fields: [seasonId], references: [id])
+  student               Student              @relation(fields: [studentId], references: [id])
+  submittedByAccount    Account?             @relation("TaskSubmittedBy", fields: [submittedByAccountId], references: [id])
+  taskAssignment        TaskAssignment       @relation(fields: [taskAssignmentId], references: [id])
+
+  @@unique([taskAssignmentId, studentId, attemptNo], map: "uk_task_submissions_assignment_student_attempt_no")
+  @@index([studentId, status, submittedAt, id], map: "idx_task_submissions_student_status_submitted_at")
+  @@index([taskAssignmentId, status, submittedAt], map: "idx_task_submissions_assignment_status_submitted_at")
+  @@index([seasonId, status, submittedAt, id], map: "idx_task_submissions_season_status_submitted_at")
+  @@map("task_submissions")
+}
+
+model TaskSubmissionAsset {
+  submissionId BigInt     @map("submission_id") @db.UnsignedBigInt
+  assetId      BigInt     @map("asset_id") @db.UnsignedBigInt
+  sortOrder    Int        @default(0) @map("sort_order") @db.UnsignedSmallInt
+  asset        MediaAsset @relation(fields: [assetId], references: [id])
+  submission   TaskSubmission @relation(fields: [submissionId], references: [id])
+
+  @@id([submissionId, assetId])
+  @@index([assetId], map: "idx_task_submission_assets_asset_id")
+  @@map("task_submission_assets")
+}
+
+model ApprovalTicket {
+  id                  BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  ticketNo            String             @unique(map: "uk_approval_tickets_ticket_no") @map("ticket_no") @db.VarChar(40)
+  ticketType          ApprovalTicketType @map("ticket_type")
+  taskSubmissionId    BigInt?            @unique(map: "uk_approval_tickets_task_submission_id") @map("task_submission_id") @db.UnsignedBigInt
+  rewardOrderId       BigInt?            @unique(map: "uk_approval_tickets_reward_order_id") @map("reward_order_id") @db.UnsignedBigInt
+  studentId           BigInt             @map("student_id") @db.UnsignedBigInt
+  parentAccountId     BigInt             @map("parent_account_id") @db.UnsignedBigInt
+  status              ApprovalStatus     @default(PENDING)
+  currentStep         String             @default("parent_review") @map("current_step") @db.VarChar(40)
+  submittedAt         DateTime           @default(now()) @map("submitted_at") @db.DateTime(3)
+  decidedAt           DateTime?          @map("decided_at") @db.DateTime(3)
+  decidedByAccountId  BigInt?            @map("decided_by_account_id") @db.UnsignedBigInt
+  decisionNote        String?            @map("decision_note") @db.VarChar(255)
+  snapshotJson        Json?              @map("snapshot_json")
+  createdAt           DateTime           @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt           DateTime           @updatedAt @map("updated_at") @db.DateTime(3)
+  actionLogs          ApprovalActionLog[]
+  decidedByAccount    Account?           @relation("ApprovalDecisionBy", fields: [decidedByAccountId], references: [id])
+  parentAccount       Account            @relation("ApprovalParentAccount", fields: [parentAccountId], references: [id])
+  rewardOrder         RewardOrder?       @relation(fields: [rewardOrderId], references: [id])
+  student             Student            @relation(fields: [studentId], references: [id])
+  taskSubmission      TaskSubmission?    @relation(fields: [taskSubmissionId], references: [id])
+  growthSettlement    GrowthSettlement?
+
+  @@index([parentAccountId, status, submittedAt, id], map: "idx_approval_tickets_parent_status_submitted_at")
+  @@index([studentId, status, submittedAt, id], map: "idx_approval_tickets_student_status_submitted_at")
+  @@index([ticketType, status, submittedAt, id], map: "idx_approval_tickets_type_status_submitted_at")
+  @@map("approval_tickets")
+}
+
+model ApprovalActionLog {
+  id             BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  ticketId       BigInt         @map("ticket_id") @db.UnsignedBigInt
+  actorAccountId BigInt         @map("actor_account_id") @db.UnsignedBigInt
+  action         ApprovalAction
+  fromStatus     ApprovalStatus? @map("from_status")
+  toStatus       ApprovalStatus  @map("to_status")
+  note           String?         @db.VarChar(255)
+  snapshotJson   Json?           @map("snapshot_json")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.DateTime(3)
+  actorAccount   Account         @relation(fields: [actorAccountId], references: [id])
+  ticket         ApprovalTicket  @relation(fields: [ticketId], references: [id])
+
+  @@index([ticketId, createdAt], map: "idx_approval_action_logs_ticket_created_at")
+  @@index([actorAccountId, createdAt], map: "idx_approval_action_logs_actor_created_at")
+  @@map("approval_action_logs")
+}
+
+model GrowthSettlement {
+  id                       BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  settlementNo             String            @unique(map: "uk_growth_settlements_settlement_no") @map("settlement_no") @db.VarChar(40)
+  approvalTicketId         BigInt?           @unique(map: "uk_growth_settlements_approval_ticket_id") @map("approval_ticket_id") @db.UnsignedBigInt
+  studentSeasonId          BigInt            @map("student_season_id") @db.UnsignedBigInt
+  studentId                BigInt            @map("student_id") @db.UnsignedBigInt
+  seasonId                 BigInt            @map("season_id") @db.UnsignedBigInt
+  sourceType               GrowthSourceType  @map("source_type")
+  sourceId                 BigInt?           @map("source_id") @db.UnsignedBigInt
+  status                   SettlementStatus  @default(APPLIED)
+  totalStarDelta           Int               @default(0) @map("total_star_delta")
+  totalLotteryTicketDelta  Int               @default(0) @map("total_lottery_ticket_delta")
+  totalGrowthValueDelta    Int               @default(0) @map("total_growth_value_delta")
+  totalRankScoreDelta      Int               @default(0) @map("total_rank_score_delta")
+  rollbackOfSettlementId   BigInt?           @unique(map: "uk_growth_settlements_rollback_of_settlement_id") @map("rollback_of_settlement_id") @db.UnsignedBigInt
+  idempotencyKey           String            @unique(map: "uk_growth_settlements_idempotency_key") @map("idempotency_key") @db.VarChar(80)
+  appliedAt                DateTime          @default(now()) @map("applied_at") @db.DateTime(3)
+  rolledBackAt             DateTime?         @map("rolled_back_at") @db.DateTime(3)
+  createdAt                DateTime          @default(now()) @map("created_at") @db.DateTime(3)
+  approvalTicket           ApprovalTicket?   @relation(fields: [approvalTicketId], references: [id])
+  ledgerEntries            GrowthLedgerEntry[]
+  rollbackOfSettlement     GrowthSettlement? @relation("GrowthSettlementRollback", fields: [rollbackOfSettlementId], references: [id])
+  rollbackSettlement       GrowthSettlement? @relation("GrowthSettlementRollback")
+  season                   Season            @relation(fields: [seasonId], references: [id])
+  student                  Student           @relation(fields: [studentId], references: [id])
+  studentSeason            StudentSeason     @relation(fields: [studentSeasonId], references: [id])
+
+  @@index([studentSeasonId, appliedAt, id], map: "idx_growth_settlements_student_season_id_applied_at")
+  @@index([studentId, seasonId, appliedAt, id], map: "idx_growth_settlements_student_season_applied_at")
+  @@index([sourceType, sourceId], map: "idx_growth_settlements_source_type_source_id")
+  @@map("growth_settlements")
+}
+
+model GrowthLedgerEntry {
+  id                BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  studentSeasonId   BigInt           @map("student_season_id") @db.UnsignedBigInt
+  settlementId      BigInt           @map("settlement_id") @db.UnsignedBigInt
+  studentId         BigInt           @map("student_id") @db.UnsignedBigInt
+  seasonId          BigInt           @map("season_id") @db.UnsignedBigInt
+  assetType         GrowthAssetType  @map("asset_type")
+  deltaValue        Int              @map("delta_value")
+  balanceBefore     Int              @map("balance_before") @db.UnsignedInt
+  balanceAfter      Int              @map("balance_after") @db.UnsignedInt
+  sourceType        GrowthSourceType @map("source_type")
+  sourceId          BigInt?          @map("source_id") @db.UnsignedBigInt
+  idempotencyKey    String           @unique(map: "uk_growth_ledger_entries_idempotency_key") @map("idempotency_key") @db.VarChar(80)
+  occurredAt        DateTime         @default(now()) @map("occurred_at") @db.DateTime(3)
+  season            Season           @relation(fields: [seasonId], references: [id])
+  settlement        GrowthSettlement @relation(fields: [settlementId], references: [id])
+  student           Student          @relation(fields: [studentId], references: [id])
+  studentSeason     StudentSeason    @relation(fields: [studentSeasonId], references: [id])
+
+  @@index([studentSeasonId, occurredAt, id], map: "idx_growth_ledger_entries_student_season_occurred_at")
+  @@index([settlementId, assetType], map: "idx_growth_ledger_entries_settlement_asset_type")
+  @@index([seasonId, studentId, assetType, occurredAt], map: "idx_growth_ledger_entries_season_student_asset_occurred")
+  @@index([sourceType, sourceId, assetType, occurredAt], map: "idx_growth_ledger_entries_source_asset_occurred")
+  @@map("growth_ledger_entries")
+}
+
+model LeaderboardSnapshot {
+  id                BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  seasonId          BigInt                    @map("season_id") @db.UnsignedBigInt
+  classId           BigInt                    @map("class_id") @db.UnsignedBigInt
+  boardType         LeaderboardType           @map("board_type")
+  periodKey         String                    @map("period_key") @db.VarChar(40)
+  version           Int                       @default(1) @db.UnsignedSmallInt
+  status            SnapshotStatus            @default(BUILDING)
+  totalParticipants Int                       @default(0) @map("total_participants") @db.UnsignedInt
+  snapshotAt        DateTime                  @default(now()) @map("snapshot_at") @db.DateTime(3)
+  createdAt         DateTime                  @default(now()) @map("created_at") @db.DateTime(3)
+  classroom         Classroom                 @relation(fields: [classId], references: [id])
+  entries           LeaderboardSnapshotEntry[]
+  season            Season                    @relation(fields: [seasonId], references: [id])
+
+  @@unique([seasonId, classId, boardType, periodKey, version], map: "uk_leaderboard_snapshots_scope_version")
+  @@index([classId, boardType, status, snapshotAt], map: "idx_leaderboard_snapshots_class_type_status_snapshot")
+  @@index([seasonId, classId, boardType, periodKey, status, version], map: "idx_leaderboard_snapshots_scope_status_version")
+  @@map("leaderboard_snapshots")
+}
+
+model LeaderboardSnapshotEntry {
+  id                BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  snapshotId        BigInt              @map("snapshot_id") @db.UnsignedBigInt
+  studentSeasonId   BigInt              @map("student_season_id") @db.UnsignedBigInt
+  classId           BigInt              @map("class_id") @db.UnsignedBigInt
+  studentId         BigInt              @map("student_id") @db.UnsignedBigInt
+  rankPosition      Int                 @map("rank_position") @db.UnsignedInt
+  scoreValue        Int                 @map("score_value") @db.UnsignedInt
+  starBalance       Int                 @map("star_balance") @db.UnsignedInt
+  growthValue       Int                 @map("growth_value") @db.UnsignedInt
+  lotteryTicket     Int                 @map("lottery_ticket") @db.UnsignedInt
+  rankScore         Int                 @map("rank_score") @db.UnsignedInt
+  deltaRank         Int?                @map("delta_rank")
+  createdAt         DateTime            @default(now()) @map("created_at") @db.DateTime(3)
+  classroom         Classroom           @relation(fields: [classId], references: [id])
+  snapshot          LeaderboardSnapshot @relation(fields: [snapshotId], references: [id])
+  student           Student             @relation(fields: [studentId], references: [id])
+  studentSeason     StudentSeason       @relation(fields: [studentSeasonId], references: [id])
+
+  @@unique([snapshotId, studentId], map: "uk_leaderboard_snapshot_entries_snapshot_student")
+  @@unique([snapshotId, rankPosition], map: "uk_leaderboard_snapshot_entries_snapshot_rank_position")
+  @@index([snapshotId, rankPosition], map: "idx_leaderboard_snapshot_entries_snapshot_rank")
+  @@index([classId, rankPosition], map: "idx_leaderboard_snapshot_entries_class_rank")
+  @@map("leaderboard_snapshot_entries")
+}
+
+model FeedPost {
+  id                         BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  classId                    BigInt                    @map("class_id") @db.UnsignedBigInt
+  seasonId                   BigInt?                   @map("season_id") @db.UnsignedBigInt
+  authorAccountId            BigInt                    @map("author_account_id") @db.UnsignedBigInt
+  authorStudentId            BigInt?                   @map("author_student_id") @db.UnsignedBigInt
+  postType                   FeedPostType              @map("post_type")
+  visibility                 FeedVisibility            @default(CLASS_ONLY)
+  moderationStatus           ContentModerationStatus   @default(APPROVED) @map("moderation_status")
+  title                      String?                   @db.VarChar(120)
+  content                    String                    @db.Text
+  likeCount                  Int                       @default(0) @map("like_count") @db.UnsignedInt
+  commentCount               Int                       @default(0) @map("comment_count") @db.UnsignedInt
+  lastInteractedAt           DateTime                  @default(now()) @map("last_interacted_at") @db.DateTime(3)
+  isPinned                   Boolean                   @default(false) @map("is_pinned")
+  publishedAt                DateTime                  @default(now()) @map("published_at") @db.DateTime(3)
+  deletedAt                  DateTime?                 @map("deleted_at") @db.DateTime(3)
+  createdAt                  DateTime                  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt                  DateTime                  @updatedAt @map("updated_at") @db.DateTime(3)
+  assets                     FeedPostAsset[]
+  authorAccount              Account                   @relation(fields: [authorAccountId], references: [id])
+  authorStudent              Student?                  @relation(fields: [authorStudentId], references: [id])
+  classroom                  Classroom                 @relation(fields: [classId], references: [id])
+  comments                   FeedComment[]
+  likes                      PostLike[]
+  season                     Season?                   @relation(fields: [seasonId], references: [id])
+
+  @@index([classId, moderationStatus, publishedAt, id], map: "idx_feed_posts_class_status_published_at")
+  @@index([classId, isPinned, lastInteractedAt, id], map: "idx_feed_posts_class_pinned_last_interacted")
+  @@index([classId, deletedAt, moderationStatus, isPinned, lastInteractedAt, id], map: "idx_feed_posts_class_live_order")
+  @@index([authorAccountId, publishedAt], map: "idx_feed_posts_author_published_at")
+  @@map("feed_posts")
+}
+
+model FeedPostAsset {
+  postId     BigInt     @map("post_id") @db.UnsignedBigInt
+  assetId    BigInt     @map("asset_id") @db.UnsignedBigInt
+  sortOrder  Int        @default(0) @map("sort_order") @db.UnsignedSmallInt
+  asset      MediaAsset @relation(fields: [assetId], references: [id])
+  post       FeedPost   @relation(fields: [postId], references: [id])
+
+  @@id([postId, assetId])
+  @@index([assetId], map: "idx_feed_post_assets_asset_id")
+  @@map("feed_post_assets")
+}
+
+model FeedComment {
+  id                BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  postId            BigInt                  @map("post_id") @db.UnsignedBigInt
+  classId           BigInt                  @map("class_id") @db.UnsignedBigInt
+  parentCommentId   BigInt?                 @map("parent_comment_id") @db.UnsignedBigInt
+  rootCommentId     BigInt?                 @map("root_comment_id") @db.UnsignedBigInt
+  authorAccountId   BigInt                  @map("author_account_id") @db.UnsignedBigInt
+  authorStudentId   BigInt?                 @map("author_student_id") @db.UnsignedBigInt
+  moderationStatus  ContentModerationStatus @default(APPROVED) @map("moderation_status")
+  content           String                  @db.Text
+  likeCount         Int                     @default(0) @map("like_count") @db.UnsignedInt
+  replyCount        Int                     @default(0) @map("reply_count") @db.UnsignedInt
+  createdAt         DateTime                @default(now()) @map("created_at") @db.DateTime(3)
+  deletedAt         DateTime?               @map("deleted_at") @db.DateTime(3)
+  authorAccount     Account                 @relation(fields: [authorAccountId], references: [id])
+  authorStudent     Student?                @relation(fields: [authorStudentId], references: [id])
+  likes             CommentLike[]
+  parentComment     FeedComment?            @relation("FeedCommentReplies", fields: [parentCommentId], references: [id])
+  replies           FeedComment[]           @relation("FeedCommentReplies")
+  post              FeedPost                @relation(fields: [postId], references: [id])
+  rootComment       FeedComment?            @relation("FeedCommentRoot", fields: [rootCommentId], references: [id])
+  threadComments    FeedComment[]           @relation("FeedCommentRoot")
+
+  @@index([postId, moderationStatus, createdAt, id], map: "idx_feed_comments_post_status_created_at")
+  @@index([parentCommentId, createdAt], map: "idx_feed_comments_parent_created_at")
+  @@index([postId, deletedAt, moderationStatus, createdAt, id], map: "idx_feed_comments_post_live_created")
+  @@index([authorAccountId, createdAt], map: "idx_feed_comments_author_created_at")
+  @@map("feed_comments")
+}
+
+model PostLike {
+  id             BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  postId         BigInt    @map("post_id") @db.UnsignedBigInt
+  accountId      BigInt    @map("account_id") @db.UnsignedBigInt
+  studentId      BigInt?   @map("student_id") @db.UnsignedBigInt
+  createdAt      DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  account        Account   @relation(fields: [accountId], references: [id])
+  post           FeedPost  @relation(fields: [postId], references: [id])
+  student        Student?  @relation(fields: [studentId], references: [id])
+
+  @@unique([postId, accountId], map: "uk_post_likes_post_account")
+  @@index([accountId, createdAt], map: "idx_post_likes_account_created_at")
+  @@map("post_likes")
+}
+
+model CommentLike {
+  id             BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  commentId      BigInt      @map("comment_id") @db.UnsignedBigInt
+  accountId      BigInt      @map("account_id") @db.UnsignedBigInt
+  studentId      BigInt?     @map("student_id") @db.UnsignedBigInt
+  createdAt      DateTime    @default(now()) @map("created_at") @db.DateTime(3)
+  account        Account     @relation(fields: [accountId], references: [id])
+  comment        FeedComment @relation(fields: [commentId], references: [id])
+  student        Student?    @relation(fields: [studentId], references: [id])
+
+  @@unique([commentId, accountId], map: "uk_comment_likes_comment_account")
+  @@index([accountId, createdAt], map: "idx_comment_likes_account_created_at")
+  @@map("comment_likes")
+}
+
+model KnowledgeCategory {
+  id          BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  code        String             @unique(map: "uk_knowledge_categories_code") @db.VarChar(50)
+  name        String             @db.VarChar(80)
+  sortOrder   Int                @default(0) @map("sort_order") @db.UnsignedSmallInt
+  isEnabled   Boolean            @default(true) @map("is_enabled")
+  createdAt   DateTime           @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.DateTime(3)
+  contents    KnowledgeContent[]
+
+  @@index([sortOrder, id], map: "idx_knowledge_categories_sort_order_id")
+  @@map("knowledge_categories")
+}
+
+model KnowledgeContent {
+  id             BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  categoryId     BigInt                 @map("category_id") @db.UnsignedBigInt
+  coverAssetId   BigInt?                @map("cover_asset_id") @db.UnsignedBigInt
+  title          String                 @db.VarChar(120)
+  summary        String?                @db.VarChar(255)
+  bodyJson       Json                   @map("body_json")
+  status         KnowledgeContentStatus @default(DRAFT)
+  isFeatured     Boolean                @default(false) @map("is_featured")
+  sortOrder      Int                    @default(0) @map("sort_order") @db.UnsignedSmallInt
+  publishedAt    DateTime?              @map("published_at") @db.DateTime(3)
+  createdAt      DateTime               @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt      DateTime               @updatedAt @map("updated_at") @db.DateTime(3)
+  category       KnowledgeCategory      @relation(fields: [categoryId], references: [id])
+  coverAsset     MediaAsset?            @relation(fields: [coverAssetId], references: [id])
+
+  @@index([categoryId, status, publishedAt, id], map: "idx_knowledge_contents_category_status_published_at")
+  @@index([isFeatured, sortOrder, id], map: "idx_knowledge_contents_featured_sort_order_id")
+  @@map("knowledge_contents")
+}
+
+model RewardItem {
+  id                   BigInt            @id @default(autoincrement()) @db.UnsignedBigInt
+  code                 String            @unique(map: "uk_reward_items_code") @db.VarChar(50)
+  seasonId             BigInt?           @map("season_id") @db.UnsignedBigInt
+  scopeClassId         BigInt?           @map("scope_class_id") @db.UnsignedBigInt
+  coverAssetId         BigInt?           @map("cover_asset_id") @db.UnsignedBigInt
+  rewardType           RewardType        @map("reward_type")
+  title                String            @db.VarChar(120)
+  description          String?           @db.Text
+  status               RewardItemStatus  @default(DRAFT)
+  priceStar            Int               @default(0) @map("price_star") @db.UnsignedInt
+  priceLotteryTicket   Int               @default(0) @map("price_lottery_ticket") @db.UnsignedInt
+  priceGrowthValue     Int               @default(0) @map("price_growth_value") @db.UnsignedInt
+  stockTotal           Int?              @map("stock_total") @db.UnsignedInt
+  stockLocked          Int               @default(0) @map("stock_locked") @db.UnsignedInt
+  stockUsed            Int               @default(0) @map("stock_used") @db.UnsignedInt
+  perChildLimit        Int?              @map("per_child_limit") @db.UnsignedInt
+  requiresShipping     Boolean           @default(false) @map("requires_shipping")
+  requiresPromiseNote  Boolean           @default(false) @map("requires_promise_note")
+  sortOrder            Int               @default(0) @map("sort_order") @db.UnsignedSmallInt
+  publishedAt          DateTime?         @map("published_at") @db.DateTime(3)
+  createdAt            DateTime          @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt            DateTime          @updatedAt @map("updated_at") @db.DateTime(3)
+  coverAsset           MediaAsset?       @relation(fields: [coverAssetId], references: [id])
+  scopeClass           Classroom?        @relation(fields: [scopeClassId], references: [id])
+  rewardOrders         RewardOrder[]
+  season               Season?           @relation(fields: [seasonId], references: [id])
+
+  @@index([scopeClassId, seasonId, status, sortOrder, id], map: "idx_reward_items_class_season_status_sort_order")
+  @@index([seasonId, status, sortOrder, id], map: "idx_reward_items_season_status_sort_order")
+  @@index([rewardType, status, publishedAt], map: "idx_reward_items_type_status_published_at")
+  @@map("reward_items")
+}
+
+model RewardOrder {
+  id                        BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  orderNo                   String             @unique(map: "uk_reward_orders_order_no") @map("order_no") @db.VarChar(40)
+  rewardItemId              BigInt             @map("reward_item_id") @db.UnsignedBigInt
+  studentId                 BigInt             @map("student_id") @db.UnsignedBigInt
+  seasonId                  BigInt?            @map("season_id") @db.UnsignedBigInt
+  parentAccountId           BigInt             @map("parent_account_id") @db.UnsignedBigInt
+  rewardTypeSnapshot        RewardType         @map("reward_type_snapshot")
+  rewardTitleSnapshot       String             @map("reward_title_snapshot") @db.VarChar(120)
+  priceStarSnapshot         Int                @default(0) @map("price_star_snapshot") @db.UnsignedInt
+  priceLotteryTicketSnapshot Int               @default(0) @map("price_lottery_ticket_snapshot") @db.UnsignedInt
+  priceGrowthValueSnapshot  Int                @default(0) @map("price_growth_value_snapshot") @db.UnsignedInt
+  status                    RewardOrderStatus  @default(PENDING)
+  fulfillmentStatus         FulfillmentStatus  @default(NONE) @map("fulfillment_status")
+  promiseNote               String?            @map("promise_note") @db.VarChar(255)
+  shippingAddressJson       Json?              @map("shipping_address_json")
+  remark                    String?            @db.VarChar(255)
+  idempotencyKey            String             @unique(map: "uk_reward_orders_idempotency_key") @map("idempotency_key") @db.VarChar(80)
+  approvedAt                DateTime?          @map("approved_at") @db.DateTime(3)
+  rejectedAt                DateTime?          @map("rejected_at") @db.DateTime(3)
+  fulfilledAt               DateTime?          @map("fulfilled_at") @db.DateTime(3)
+  completedAt               DateTime?          @map("completed_at") @db.DateTime(3)
+  createdAt                 DateTime           @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt                 DateTime           @updatedAt @map("updated_at") @db.DateTime(3)
+  approvalTicket            ApprovalTicket?
+  logs                      RewardOrderStatusLog[]
+  parentAccount             Account            @relation(fields: [parentAccountId], references: [id])
+  rewardItem                RewardItem         @relation(fields: [rewardItemId], references: [id])
+  season                    Season?            @relation(fields: [seasonId], references: [id])
+  student                   Student            @relation(fields: [studentId], references: [id])
+
+  @@index([parentAccountId, status, createdAt, id], map: "idx_reward_orders_parent_status_created_at")
+  @@index([seasonId, status, createdAt, id], map: "idx_reward_orders_season_status_created_at")
+  @@index([studentId, status, createdAt, id], map: "idx_reward_orders_student_status_created_at")
+  @@index([rewardItemId, status, createdAt], map: "idx_reward_orders_item_status_created_at")
+  @@map("reward_orders")
+}
+
+model RewardOrderStatusLog {
+  id             BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  rewardOrderId  BigInt             @map("reward_order_id") @db.UnsignedBigInt
+  actorAccountId BigInt             @map("actor_account_id") @db.UnsignedBigInt
+  fromStatus     RewardOrderStatus? @map("from_status")
+  toStatus       RewardOrderStatus  @map("to_status")
+  note           String?            @db.VarChar(255)
+  payloadJson    Json?              @map("payload_json")
+  createdAt      DateTime           @default(now()) @map("created_at") @db.DateTime(3)
+  actorAccount   Account            @relation(fields: [actorAccountId], references: [id])
+  rewardOrder    RewardOrder        @relation(fields: [rewardOrderId], references: [id])
+
+  @@index([rewardOrderId, createdAt], map: "idx_reward_order_status_logs_order_created_at")
+  @@map("reward_order_status_logs")
+}
+
+model NotificationMessage {
+  id                 BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  recipientAccountId BigInt             @map("recipient_account_id") @db.UnsignedBigInt
+  recipientStudentId BigInt?            @map("recipient_student_id") @db.UnsignedBigInt
+  type               NotificationType   @default(SYSTEM)
+  title              String             @db.VarChar(120)
+  content            String             @db.Text
+  bizType            String?            @map("biz_type") @db.VarChar(40)
+  bizId              BigInt?            @map("biz_id") @db.UnsignedBigInt
+  status             NotificationStatus @default(UNREAD)
+  readAt             DateTime?          @map("read_at") @db.DateTime(3)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.DateTime(3)
+  recipientAccount   Account            @relation(fields: [recipientAccountId], references: [id])
+  recipientStudent   Student?           @relation(fields: [recipientStudentId], references: [id])
+
+  @@index([recipientAccountId, status, createdAt, id], map: "idx_notification_messages_account_status_created")
+  @@index([recipientAccountId, recipientStudentId, status, createdAt, id], map: "idx_notification_messages_account_student_status_created")
+  @@index([recipientStudentId, status, createdAt], map: "idx_notification_messages_student_status_created")
+  @@index([bizType, bizId], map: "idx_notification_messages_biz")
+  @@map("notification_messages")
+}
+
+model SystemSetting {
+  id          BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  settingKey  String           @unique(map: "uk_system_settings_setting_key") @map("setting_key") @db.VarChar(80)
+  valueType   SettingValueType @map("value_type")
+  valueJson   Json             @map("value_json")
+  description String?          @db.VarChar(255)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.DateTime(3)
+
+  @@map("system_settings")
+}
+
+model DomainEventOutbox {
+  id               BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  eventType        String       @map("event_type") @db.VarChar(80)
+  aggregateType    String       @map("aggregate_type") @db.VarChar(80)
+  aggregateId      String       @map("aggregate_id") @db.VarChar(80)
+  payloadJson      Json         @map("payload_json")
+  status           OutboxStatus @default(PENDING)
+  availableAt      DateTime     @default(now()) @map("available_at") @db.DateTime(3)
+  processedAt      DateTime?    @map("processed_at") @db.DateTime(3)
+  retryCount       Int          @default(0) @map("retry_count") @db.UnsignedSmallInt
+  lastError        String?      @map("last_error") @db.VarChar(255)
+  createdByAccountId BigInt?    @map("created_by_account_id") @db.UnsignedBigInt
+  createdAt        DateTime     @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.DateTime(3)
+  createdByAccount Account?     @relation("OutboxCreatedBy", fields: [createdByAccountId], references: [id])
+
+  @@index([status, availableAt, id], map: "idx_domain_event_outbox_status_available_at")
+  @@index([eventType, status, availableAt, id], map: "idx_domain_event_outbox_event_status_available")
+  @@index([aggregateType, aggregateId], map: "idx_domain_event_outbox_aggregate")
+  @@map("domain_event_outbox")
+}
+
+model CoffeeStore {
+  id                     BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  code                   String                    @unique(map: "uk_coffee_stores_code") @db.VarChar(50)
+  name                   String                    @db.VarChar(120)
+  phone                  String?                   @db.VarChar(20)
+  address                String                    @db.VarChar(255)
+  status                 CoffeeStoreStatus         @default(ACTIVE)
+  currencyCode           String                    @default("CNY") @map("currency_code") @db.Char(3)
+  businessHoursJson      Json?                     @map("business_hours_json")
+  pickupPrefix           String                    @default("A") @map("pickup_prefix") @db.VarChar(10)
+  pickupSequencePadding  Int                       @default(3) @map("pickup_sequence_padding") @db.UnsignedSmallInt
+  createdAt              DateTime                  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt              DateTime                  @updatedAt @map("updated_at") @db.DateTime(3)
+  administrators         CoffeeStoreAdministrator[]
+  categories             CoffeeCategory[]
+  dailySequences         CoffeeDailySequence[]
+  orders                 CoffeeOrder[]
+  products               CoffeeProduct[]
+  specGroups             CoffeeSpecGroup[]
+  tables                 CoffeeStoreTable[]
+
+  @@index([status, createdAt], map: "idx_coffee_stores_status_created_at")
+  @@map("coffee_stores")
+}
+
+model CoffeeStoreAdministrator {
+  id            BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  storeId       BigInt      @map("store_id") @db.UnsignedBigInt
+  accountId     BigInt      @unique(map: "uk_coffee_store_administrators_account_id") @map("account_id") @db.UnsignedBigInt
+  employeeCode  String      @unique(map: "uk_coffee_store_administrators_employee_code") @map("employee_code") @db.VarChar(40)
+  isActive      Boolean     @default(true) @map("is_active")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.DateTime(3)
+  account       Account     @relation(fields: [accountId], references: [id])
+  store         CoffeeStore @relation(fields: [storeId], references: [id])
+
+  @@index([storeId, isActive, id], map: "idx_coffee_store_administrators_store_active_id")
+  @@map("coffee_store_administrators")
+}
+
+model CoffeeStoreTable {
+  id          BigInt      @id @default(autoincrement()) @db.UnsignedBigInt
+  storeId     BigInt      @map("store_id") @db.UnsignedBigInt
+  code        String      @db.VarChar(20)
+  name        String      @db.VarChar(40)
+  areaLabel   String?     @map("area_label") @db.VarChar(40)
+  capacity    Int?        @db.UnsignedSmallInt
+  sortOrder   Int         @default(0) @map("sort_order") @db.UnsignedSmallInt
+  isDefault   Boolean     @default(false) @map("is_default")
+  isActive    Boolean     @default(true) @map("is_active")
+  createdAt   DateTime    @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.DateTime(3)
+  orders      CoffeeOrder[]
+  store       CoffeeStore @relation(fields: [storeId], references: [id])
+
+  @@unique([storeId, code], map: "uk_coffee_store_tables_store_code")
+  @@index([storeId, isActive, sortOrder, id], map: "idx_coffee_store_tables_store_active_sort")
+  @@map("coffee_store_tables")
+}
+
+model CoffeeCategory {
+  id         BigInt          @id @default(autoincrement()) @db.UnsignedBigInt
+  storeId    BigInt          @map("store_id") @db.UnsignedBigInt
+  code       String          @db.VarChar(50)
+  name       String          @db.VarChar(80)
+  sortOrder  Int             @default(0) @map("sort_order") @db.UnsignedSmallInt
+  isEnabled  Boolean         @default(true) @map("is_enabled")
+  createdAt  DateTime        @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt  DateTime        @updatedAt @map("updated_at") @db.DateTime(3)
+  products   CoffeeProduct[]
+  store      CoffeeStore     @relation(fields: [storeId], references: [id])
+
+  @@unique([storeId, code], map: "uk_coffee_categories_store_code")
+  @@index([storeId, isEnabled, sortOrder, id], map: "idx_coffee_categories_store_enabled_sort")
+  @@map("coffee_categories")
+}
+
+model CoffeeProduct {
+  id           BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  storeId      BigInt                     @map("store_id") @db.UnsignedBigInt
+  categoryId   BigInt                     @map("category_id") @db.UnsignedBigInt
+  imageAssetId BigInt?                    @map("image_asset_id") @db.UnsignedBigInt
+  code         String                     @db.VarChar(50)
+  name         String                     @db.VarChar(120)
+  description  String?                    @db.Text
+  status       CoffeeProductStatus        @default(ACTIVE)
+  basePrice    Decimal                    @default(0) @map("base_price") @db.Decimal(10, 2)
+  stockQuantity Int                       @default(0) @map("stock_quantity") @db.UnsignedInt
+  soldCount    Int                        @default(0) @map("sold_count") @db.UnsignedInt
+  sortOrder    Int                        @default(0) @map("sort_order") @db.UnsignedSmallInt
+  isRecommend  Boolean                    @default(false) @map("is_recommend")
+  createdAt    DateTime                   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime                   @updatedAt @map("updated_at") @db.DateTime(3)
+  category     CoffeeCategory             @relation(fields: [categoryId], references: [id])
+  imageAsset   MediaAsset?                @relation(fields: [imageAssetId], references: [id])
+  orderItems   CoffeeOrderItem[]
+  specBindings CoffeeProductSpecBinding[]
+  store        CoffeeStore                @relation(fields: [storeId], references: [id])
+
+  @@unique([storeId, code], map: "uk_coffee_products_store_code")
+  @@index([storeId, categoryId, status, sortOrder, id], map: "idx_coffee_products_store_category_status_sort")
+  @@index([storeId, isRecommend, status, sortOrder, id], map: "idx_coffee_products_store_recommend_status_sort")
+  @@map("coffee_products")
+}
+
+model CoffeeSpecGroup {
+  id                 BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  storeId            BigInt                     @map("store_id") @db.UnsignedBigInt
+  code               String                     @db.VarChar(50)
+  name               String                     @db.VarChar(80)
+  selectionMode      CoffeeSpecSelectionMode    @default(SINGLE) @map("selection_mode")
+  description        String?                    @db.VarChar(255)
+  isEnabled          Boolean                    @default(true) @map("is_enabled")
+  sortOrder          Int                        @default(0) @map("sort_order") @db.UnsignedSmallInt
+  createdAt          DateTime                   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt          DateTime                   @updatedAt @map("updated_at") @db.DateTime(3)
+  items              CoffeeSpecItem[]
+  orderItemSnapshots CoffeeOrderItemSpecSnapshot[]
+  productBindings    CoffeeProductSpecBinding[]
+  store              CoffeeStore                @relation(fields: [storeId], references: [id])
+
+  @@unique([storeId, code], map: "uk_coffee_spec_groups_store_code")
+  @@index([storeId, isEnabled, sortOrder, id], map: "idx_coffee_spec_groups_store_enabled_sort")
+  @@map("coffee_spec_groups")
+}
+
+model CoffeeSpecItem {
+  id                 BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  groupId            BigInt                     @map("group_id") @db.UnsignedBigInt
+  code               String                     @db.VarChar(50)
+  name               String                     @db.VarChar(80)
+  priceDelta         Decimal                    @default(0) @map("price_delta") @db.Decimal(10, 2)
+  isDefault          Boolean                    @default(false) @map("is_default")
+  isEnabled          Boolean                    @default(true) @map("is_enabled")
+  sortOrder          Int                        @default(0) @map("sort_order") @db.UnsignedSmallInt
+  createdAt          DateTime                   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt          DateTime                   @updatedAt @map("updated_at") @db.DateTime(3)
+  group              CoffeeSpecGroup            @relation(fields: [groupId], references: [id])
+  orderItemSnapshots CoffeeOrderItemSpecSnapshot[]
+
+  @@unique([groupId, code], map: "uk_coffee_spec_items_group_code")
+  @@index([groupId, isEnabled, sortOrder, id], map: "idx_coffee_spec_items_group_enabled_sort")
+  @@map("coffee_spec_items")
+}
+
+model CoffeeProductSpecBinding {
+  id            BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  productId     BigInt           @map("product_id") @db.UnsignedBigInt
+  specGroupId   BigInt           @map("spec_group_id") @db.UnsignedBigInt
+  isRequired    Boolean          @default(false) @map("is_required")
+  minSelections Int              @default(0) @map("min_selections") @db.UnsignedSmallInt
+  maxSelections Int              @default(1) @map("max_selections") @db.UnsignedSmallInt
+  sortOrder     Int              @default(0) @map("sort_order") @db.UnsignedSmallInt
+  createdAt     DateTime         @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.DateTime(3)
+  product       CoffeeProduct    @relation(fields: [productId], references: [id])
+  specGroup     CoffeeSpecGroup  @relation(fields: [specGroupId], references: [id])
+
+  @@unique([productId, specGroupId], map: "uk_coffee_product_spec_bindings_product_group")
+  @@index([productId, sortOrder, id], map: "idx_coffee_product_spec_bindings_product_sort")
+  @@index([specGroupId], map: "idx_coffee_product_spec_bindings_group_id")
+  @@map("coffee_product_spec_bindings")
+}
+
+model CoffeeOrder {
+  id                  BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  orderNo             String                     @unique(map: "uk_coffee_orders_order_no") @map("order_no") @db.VarChar(40)
+  storeId             BigInt                     @map("store_id") @db.UnsignedBigInt
+  tableId             BigInt?                    @map("table_id") @db.UnsignedBigInt
+  createdByAccountId  BigInt                     @map("created_by_account_id") @db.UnsignedBigInt
+  fulfillmentType     CoffeeOrderFulfillmentType @map("fulfillment_type")
+  status              CoffeeOrderStatus          @default(WAITING_PREPARATION)
+  paymentStatus       CoffeePaymentStatus        @default(PENDING) @map("payment_status")
+  refundStatus        CoffeeOrderRefundStatus    @default(NONE) @map("refund_status")
+  businessDate        DateTime                   @map("business_date") @db.Date
+  pickupSequence      Int                        @map("pickup_sequence") @db.UnsignedInt
+  pickupCode          String                     @map("pickup_code") @db.VarChar(20)
+  tableNoSnapshot     String?                    @map("table_no_snapshot") @db.VarChar(20)
+  customerNote        String?                    @map("customer_note") @db.VarChar(255)
+  itemCount           Int                        @default(0) @map("item_count") @db.UnsignedInt
+  subtotalAmount      Decimal                    @default(0) @map("subtotal_amount") @db.Decimal(10, 2)
+  specAmount          Decimal                    @default(0) @map("spec_amount") @db.Decimal(10, 2)
+  totalAmount         Decimal                    @default(0) @map("total_amount") @db.Decimal(10, 2)
+  paidAmount          Decimal                    @default(0) @map("paid_amount") @db.Decimal(10, 2)
+  refundedAmount      Decimal                    @default(0) @map("refunded_amount") @db.Decimal(10, 2)
+  placedAt            DateTime                   @default(now()) @map("placed_at") @db.DateTime(3)
+  startedPreparingAt  DateTime?                  @map("started_preparing_at") @db.DateTime(3)
+  completedAt         DateTime?                  @map("completed_at") @db.DateTime(3)
+  cancelledAt         DateTime?                  @map("cancelled_at") @db.DateTime(3)
+  refundedAt          DateTime?                  @map("refunded_at") @db.DateTime(3)
+  createdAt           DateTime                   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt           DateTime                   @updatedAt @map("updated_at") @db.DateTime(3)
+  createdByAccount    Account                    @relation(fields: [createdByAccountId], references: [id])
+  items               CoffeeOrderItem[]
+  paymentRecords      CoffeePaymentRecord[]
+  refundRecords       CoffeeRefundRecord[]
+  statusLogs          CoffeeStatusLog[]
+  store               CoffeeStore                @relation(fields: [storeId], references: [id])
+  table               CoffeeStoreTable?          @relation(fields: [tableId], references: [id])
+
+  @@unique([storeId, businessDate, pickupSequence], map: "uk_coffee_orders_store_business_date_pickup_sequence")
+  @@unique([storeId, businessDate, pickupCode], map: "uk_coffee_orders_store_business_date_pickup_code")
+  @@index([storeId, status, placedAt, id], map: "idx_coffee_orders_store_status_placed_at")
+  @@index([storeId, paymentStatus, refundStatus, placedAt, id], map: "idx_coffee_orders_store_payment_refund_placed")
+  @@index([storeId, fulfillmentType, businessDate, pickupSequence], map: "idx_coffee_orders_store_fulfillment_business_pickup")
+  @@index([tableId, status, placedAt], map: "idx_coffee_orders_table_status_placed_at")
+  @@map("coffee_orders")
+}
+
+model CoffeeOrderItem {
+  id                 BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  orderId            BigInt                      @map("order_id") @db.UnsignedBigInt
+  productId          BigInt?                     @map("product_id") @db.UnsignedBigInt
+  productCodeSnapshot String                     @map("product_code_snapshot") @db.VarChar(50)
+  productNameSnapshot String                     @map("product_name_snapshot") @db.VarChar(120)
+  basePriceSnapshot  Decimal                     @map("base_price_snapshot") @db.Decimal(10, 2)
+  quantity           Int                         @default(1) @db.UnsignedInt
+  specPriceSnapshot  Decimal                     @default(0) @map("spec_price_snapshot") @db.Decimal(10, 2)
+  unitPriceSnapshot  Decimal                     @map("unit_price_snapshot") @db.Decimal(10, 2)
+  lineTotalAmount    Decimal                     @map("line_total_amount") @db.Decimal(10, 2)
+  remark             String?                     @db.VarChar(255)
+  createdAt          DateTime                    @default(now()) @map("created_at") @db.DateTime(3)
+  order              CoffeeOrder                 @relation(fields: [orderId], references: [id])
+  product            CoffeeProduct?              @relation(fields: [productId], references: [id])
+  specSnapshots      CoffeeOrderItemSpecSnapshot[]
+
+  @@index([orderId, createdAt, id], map: "idx_coffee_order_items_order_created_at")
+  @@index([productId], map: "idx_coffee_order_items_product_id")
+  @@map("coffee_order_items")
+}
+
+model CoffeeOrderItemSpecSnapshot {
+  id                 BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  orderItemId        BigInt           @map("order_item_id") @db.UnsignedBigInt
+  specGroupId        BigInt?          @map("spec_group_id") @db.UnsignedBigInt
+  specItemId         BigInt?          @map("spec_item_id") @db.UnsignedBigInt
+  groupNameSnapshot  String           @map("group_name_snapshot") @db.VarChar(80)
+  itemNameSnapshot   String           @map("item_name_snapshot") @db.VarChar(80)
+  priceDeltaSnapshot Decimal          @default(0) @map("price_delta_snapshot") @db.Decimal(10, 2)
+  sortOrder          Int              @default(0) @map("sort_order") @db.UnsignedSmallInt
+  createdAt          DateTime         @default(now()) @map("created_at") @db.DateTime(3)
+  orderItem          CoffeeOrderItem  @relation(fields: [orderItemId], references: [id])
+  specGroup          CoffeeSpecGroup? @relation(fields: [specGroupId], references: [id])
+  specItem           CoffeeSpecItem?  @relation(fields: [specItemId], references: [id])
+
+  @@index([orderItemId, sortOrder, id], map: "idx_coffee_order_item_spec_snapshots_order_item_sort")
+  @@index([specGroupId], map: "idx_coffee_order_item_spec_snapshots_group_id")
+  @@index([specItemId], map: "idx_coffee_order_item_spec_snapshots_item_id")
+  @@map("coffee_order_item_spec_snapshots")
+}
+
+model CoffeePaymentRecord {
+  id                 BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  orderId            BigInt               @map("order_id") @db.UnsignedBigInt
+  operatedByAccountId BigInt              @map("operated_by_account_id") @db.UnsignedBigInt
+  paymentMethod      CoffeePaymentMethod  @map("payment_method")
+  status             CoffeePaymentStatus  @default(PENDING)
+  amount             Decimal              @db.Decimal(10, 2)
+  transactionNo      String?              @unique(map: "uk_coffee_payment_records_transaction_no") @map("transaction_no") @db.VarChar(64)
+  channelReference   String?              @map("channel_reference") @db.VarChar(120)
+  paidAt             DateTime?            @map("paid_at") @db.DateTime(3)
+  remark             String?              @db.VarChar(255)
+  createdAt          DateTime             @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.DateTime(3)
+  order              CoffeeOrder          @relation(fields: [orderId], references: [id])
+  operatedByAccount  Account              @relation(fields: [operatedByAccountId], references: [id])
+  refundRecords      CoffeeRefundRecord[]
+  statusLogs         CoffeeStatusLog[]
+
+  @@index([orderId, status, createdAt, id], map: "idx_coffee_payment_records_order_status_created")
+  @@index([operatedByAccountId, createdAt], map: "idx_coffee_payment_records_operator_created")
+  @@map("coffee_payment_records")
+}
+
+model CoffeeRefundRecord {
+  id                 BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  orderId            BigInt              @map("order_id") @db.UnsignedBigInt
+  paymentRecordId    BigInt?             @map("payment_record_id") @db.UnsignedBigInt
+  operatedByAccountId BigInt             @map("operated_by_account_id") @db.UnsignedBigInt
+  refundNo           String              @unique(map: "uk_coffee_refund_records_refund_no") @map("refund_no") @db.VarChar(40)
+  status             CoffeeRefundStatus  @default(PENDING)
+  refundAmount       Decimal             @map("refund_amount") @db.Decimal(10, 2)
+  reason             String?             @db.VarChar(255)
+  requestedAt        DateTime            @default(now()) @map("requested_at") @db.DateTime(3)
+  processedAt        DateTime?           @map("processed_at") @db.DateTime(3)
+  createdAt          DateTime            @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt          DateTime            @updatedAt @map("updated_at") @db.DateTime(3)
+  order              CoffeeOrder         @relation(fields: [orderId], references: [id])
+  paymentRecord      CoffeePaymentRecord? @relation(fields: [paymentRecordId], references: [id])
+  operatedByAccount  Account             @relation(fields: [operatedByAccountId], references: [id])
+  statusLogs         CoffeeStatusLog[]
+
+  @@index([orderId, status, requestedAt, id], map: "idx_coffee_refund_records_order_status_requested")
+  @@index([paymentRecordId], map: "idx_coffee_refund_records_payment_record_id")
+  @@index([operatedByAccountId, requestedAt], map: "idx_coffee_refund_records_operator_requested")
+  @@map("coffee_refund_records")
+}
+
+model CoffeeStatusLog {
+  id                 BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  orderId            BigInt?              @map("order_id") @db.UnsignedBigInt
+  paymentRecordId    BigInt?              @map("payment_record_id") @db.UnsignedBigInt
+  refundRecordId     BigInt?              @map("refund_record_id") @db.UnsignedBigInt
+  actorAccountId     BigInt               @map("actor_account_id") @db.UnsignedBigInt
+  logType            CoffeeStatusLogType  @map("log_type")
+  fromStatus         String?              @map("from_status") @db.VarChar(40)
+  toStatus           String               @map("to_status") @db.VarChar(40)
+  note               String?              @db.VarChar(255)
+  payloadJson        Json?                @map("payload_json")
+  createdAt          DateTime             @default(now()) @map("created_at") @db.DateTime(3)
+  actorAccount       Account              @relation(fields: [actorAccountId], references: [id])
+  order              CoffeeOrder?         @relation(fields: [orderId], references: [id])
+  paymentRecord      CoffeePaymentRecord? @relation(fields: [paymentRecordId], references: [id])
+  refundRecord       CoffeeRefundRecord?  @relation(fields: [refundRecordId], references: [id])
+
+  @@index([orderId, createdAt], map: "idx_coffee_status_logs_order_created_at")
+  @@index([paymentRecordId, createdAt], map: "idx_coffee_status_logs_payment_created_at")
+  @@index([refundRecordId, createdAt], map: "idx_coffee_status_logs_refund_created_at")
+  @@index([actorAccountId, createdAt], map: "idx_coffee_status_logs_actor_created_at")
+  @@index([logType, createdAt], map: "idx_coffee_status_logs_type_created_at")
+  @@map("coffee_status_logs")
+}
+
+model CoffeeDailySequence {
+  id            BigInt                   @id @default(autoincrement()) @db.UnsignedBigInt
+  storeId       BigInt                   @map("store_id") @db.UnsignedBigInt
+  sequenceType  CoffeeDailySequenceType  @map("sequence_type")
+  businessDate  DateTime                 @map("business_date") @db.Date
+  currentValue  Int                      @default(0) @map("current_value") @db.UnsignedInt
+  createdAt     DateTime                 @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime                 @updatedAt @map("updated_at") @db.DateTime(3)
+  store         CoffeeStore              @relation(fields: [storeId], references: [id])
+
+  @@unique([storeId, sequenceType, businessDate], map: "uk_coffee_daily_sequences_store_type_date")
+  @@index([storeId, sequenceType, updatedAt], map: "idx_coffee_daily_sequences_store_type_updated")
+  @@map("coffee_daily_sequences")
+}

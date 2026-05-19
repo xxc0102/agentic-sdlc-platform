@@ -1,0 +1,27 @@
+{
+  "pages": [
+    "pages/login/index",
+    "pages/home/index",
+    "pages/season/index",
+    "pages/approvals/index",
+    "pages/family-task/index",
+    "pages/feed/index",
+    "pages/leaderboard/index",
+    "pages/knowledge/index",
+    "pages/knowledge-detail/index",
+    "pages/rewards/index",
+    "pages/notifications/index",
+    "pages/order-records/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f7f3eb",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "阳光王者家长端",
+    "backgroundColor": "#f7f3eb",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,44 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="hero-eyebrow">消息中心</text>
+    <text class="hero-title">通知与提醒</text>
+    <text class="hero-subtitle">统一查看审核、奖励、互动和系统消息，点击后可直接跳转到对应业务页面。</text>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">筛选状态</text>
+      <text class="section-subtitle">先处理未读消息</text>
+    </view>
+    <view class="pill-row">
+      <block wx:for="{{statusOptions}}" wx:key="value">
+        <view class="pill {{currentStatus === item.value ? 'active' : ''}}" data-value="{{item.value}}" bindtap="handleStatusTap">{{item.label}}</view>
+      </block>
+    </view>
+  </view>
+
+  <view class="panel">
+    <view class="section-head">
+      <text class="section-title">通知列表</text>
+      <text class="section-subtitle">按创建时间倒序</text>
+    </view>
+    <view class="card-stack" wx:if="{{notifications.length}}">
+      <block wx:for="{{notifications}}" wx:key="notificationId">
+        <view class="content-card notification-card" data-index="{{index}}" bindtap="handleRead">
+          <view class="section-head">
+            <view>
+              <text class="section-title">{{item.title}}</text>
+              <text class="section-subtitle">{{item.typeLabel}} · {{item.createdAtText}}</text>
+            </view>
+            <view class="status-chip {{item.status === 'READ' ? 'is-blue' : 'is-orange'}}">{{item.statusLabel}}</view>
+          </view>
+          <text class="section-copy">{{item.content}}</text>
+        </view>
+      </block>
+      <button class="ghost-button load-more-button" wx:if="{{hasMore}}" bindtap="handleLoadMore">加载更多通知</button>
+    </view>
+    <empty-state wx:else title="当前没有通知" description="审核、奖励、互动和系统消息会集中出现在这里。" />
+  </view>
+
+  <bottom-nav current="profile" />
+</view>

@@ -15,7 +15,9 @@ class CodexExecRequest:
     output_last_message_path: Path
     json_log_path: Path
     stderr_path: Path
-    timeout_seconds: int = 3600
+    timeout_seconds: int = 4 * 60 * 60
+    idle_timeout_seconds: int | None = None
+    resume_thread_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,21 @@ class CodexExecRunner:
         self._command_runner = command_runner or CommandRunner()
 
     def build_command(self, request: CodexExecRequest) -> list[str]:
+        if request.resume_thread_id:
+            return [
+                "codex",
+                "exec",
+                "resume",
+                request.resume_thread_id,
+                "--json",
+                "-m",
+                request.model,
+                "-c",
+                f'sandbox_mode="{request.sandbox}"',
+                "--output-last-message",
+                str(request.output_last_message_path),
+                request.prompt,
+            ]
         return [
             "codex",
             "exec",
@@ -57,10 +74,10 @@ class CodexExecRunner:
             stdout_path=request.json_log_path,
             stderr_path=request.stderr_path,
             timeout_seconds=request.timeout_seconds,
+            idle_timeout_seconds=request.idle_timeout_seconds,
         )
         return CodexExecResult(
             command_result=result,
             output_last_message_path=request.output_last_message_path,
             json_log_path=request.json_log_path,
         )
-

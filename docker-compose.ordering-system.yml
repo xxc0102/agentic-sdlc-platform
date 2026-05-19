@@ -1,0 +1,168 @@
+name: ordering-system
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --max_connections=300
+      - --innodb_buffer_pool_size=512M
+      - --slow_query_log=ON
+      - --long_query_time=1
+    environment:
+      MYSQL_ROOT_PASSWORD: ${ORDERING_MYSQL_ROOT_PASSWORD:-replace-with-strong-root-password}
+      MYSQL_DATABASE: ${ORDERING_MYSQL_DATABASE:-sunny_parent}
+      MYSQL_USER: ${ORDERING_MYSQL_USER:-sunny_parent}
+      MYSQL_PASSWORD: ${ORDERING_MYSQL_PASSWORD:-replace-with-strong-app-password}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ordering_mysql_data:/var/lib/mysql
+    ports:
+      - "${ORDERING_MYSQL_PORT_BIND:-127.0.0.1:13306}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${ORDERING_REDIS_PASSWORD:-replace-with-strong-redis-password}"]
+    environment:
+      REDIS_PASSWORD: ${ORDERING_REDIS_PASSWORD:-replace-with-strong-redis-password}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ordering_redis_data:/data
+    ports:
+      - "${ORDERING_REDIS_PORT_BIND:-127.0.0.1:16379}:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  migrate:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: tools
+    profiles: ["tools"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      LOAD_DEMO_SEED: ${LOAD_DEMO_SEED:-true}
+      DEMO_SEED_SENTINEL_USERNAME: ${ORDERING_DEMO_SEED_SENTINEL_USERNAME:-coffee.admin}
+      PARENT_PLATFORM_DATABASE_URL: mysql://${ORDERING_MYSQL_USER:-sunny_parent}:${ORDERING_MYSQL_PASSWORD:-replace-with-strong-app-password}@mysql:3306/${ORDERING_MYSQL_DATABASE:-sunny_parent}
+      REDIS_URL: redis://:${ORDERING_REDIS_PASSWORD:-replace-with-strong-redis-password}@redis:6379/0
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    init: true
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      TZ: ${TZ:-Asia/Shanghai}
+      PARENT_PLATFORM_DATABASE_URL: mysql://${ORDERING_MYSQL_USER:-sunny_parent}:${ORDERING_MYSQL_PASSWORD:-replace-with-strong-app-password}@mysql:3306/${ORDERING_MYSQL_DATABASE:-sunny_parent}
+      REDIS_URL: redis://:${ORDERING_REDIS_PASSWORD:-replace-with-strong-redis-password}@redis:6379/0
+      JWT_ACCESS_SECRET: ${ORDERING_JWT_ACCESS_SECRET:-replace-with-32-char-access-secret}
+      JWT_REFRESH_SECRET: ${ORDERING_JWT_REFRESH_SECRET:-replace-with-32-char-refresh-secret}
+      JWT_ACCESS_TTL_SECONDS: ${ORDERING_JWT_ACCESS_TTL_SECONDS:-43200}
+      JWT_REFRESH_TTL_SECONDS: ${ORDERING_JWT_REFRESH_TTL_SECONDS:-2592000}
+      PHONE_VERIFICATION_BYPASS_CODE: ${ORDERING_PHONE_VERIFICATION_BYPASS_CODE:-123456}
+      OSS_BUCKET: ${ORDERING_OSS_BUCKET:-ordering-system}
+      OSS_ENDPOINT: ${ORDERING_OSS_ENDPOINT:-}
+      OSS_PUBLIC_BASE_URL: ${ORDERING_OSS_PUBLIC_BASE_URL:-}
+      OSS_UPLOAD_METHOD: ${ORDERING_OSS_UPLOAD_METHOD:-PUT}
+      OSS_UPLOAD_EXPIRES_SECONDS: ${ORDERING_OSS_UPLOAD_EXPIRES_SECONDS:-600}
+      OSS_UPLOAD_SECRET: ${ORDERING_OSS_UPLOAD_SECRET:-replace-with-32-char-upload-secret}
+      WECHAT_APP_ID: ${ORDERING_WECHAT_APP_ID:-}
+      WECHAT_APP_SECRET: ${ORDERING_WECHAT_APP_SECRET:-}
+      MINIAPP_HTTPS_DOMAIN: ${ORDERING_MINIAPP_HTTPS_DOMAIN:-}
+      MINIAPP_UPLOAD_DOMAIN: ${ORDERING_MINIAPP_UPLOAD_DOMAIN:-}
+      MINIAPP_DOWNLOAD_DOMAIN: ${ORDERING_MINIAPP_DOWNLOAD_DOMAIN:-}
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/health').then((response)=>process.exit(response.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  admin-web:
+    build:
+      context: .
+      dockerfile: admin-web/Dockerfile
+      args:
+        VITE_VERSION: ${ORDERING_ADMIN_WEB_VERSION:-2026.05.18}
+        VITE_PORT: 80
+        VITE_BASE_URL: /
+        VITE_API_URL: ${ORDERING_ADMIN_WEB_VITE_API_URL:-/api}
+        VITE_API_PROXY_URL: http://api:3000
+        VITE_USE_MOCK: "false"
+        VITE_USE_GZIP: "true"
+        VITE_USE_CDN: "false"
+        VITE_WITH_CREDENTIALS: "false"
+        VITE_ACCESS_MODE: backend
+        VITE_LOCK_ENCRYPT_KEY: ${ORDERING_ADMIN_WEB_LOCK_ENCRYPT_KEY:-replace-with-lock-key}
+        VITE_OPEN_ROUTE_INFO: "false"
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/index.html"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/ordering-system/Dockerfile.nginx
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      admin-web:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      ENABLE_TLS: ${ORDERING_ENABLE_TLS:-false}
+      NGINX_SERVER_NAME: ${ORDERING_SERVER_NAME:-_}
+      ADMIN_WEB_UPSTREAM: admin-web:80
+      API_UPSTREAM: api:3000
+      NGINX_TLS_CERT_PATH: /etc/nginx/certs/fullchain.pem
+      NGINX_TLS_KEY_PATH: /etc/nginx/certs/privkey.pem
+    volumes:
+      - ./deploy/ordering-system/certs:/etc/nginx/certs:ro
+      - ./deploy/ordering-system/acme:/var/www/certbot
+    ports:
+      - "${ORDERING_HTTP_PORT_BIND:-0.0.0.0:8080}:80"
+      - "${ORDERING_HTTPS_PORT_BIND:-0.0.0.0:8443}:443"
+    healthcheck:
+      test: ["CMD-SHELL", "nginx -t"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ordering_mysql_data:
+  ordering_redis_data:
